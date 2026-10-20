@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import CafeScene from "./components/CafeScene";
 import MrSharmaAvatar, { Expression } from "./components/MrSharmaAvatar";
-import DecorSelectorModal, { DecorChoice } from "./components/DecorSelectorModal";
+import DecorSelectorModal, { DecorChoice, DECOR_OPTIONS } from "./components/DecorSelectorModal";
 import TaskJournalModal from "./components/TaskJournalModal";
 import ConfettiEffect from "./components/ConfettiEffect";
 import { sounds } from "./components/SoundManager";
@@ -25,106 +25,170 @@ type Puzzle = {
 };
 
 const PUZZLES: Puzzle[] = [
-  // --- STAGE 1: RUN THE BUSINESS (Puzzles 1 - 3) ---
+  // --- LEVEL 1: DAY 1 - ZERO FRICTION INTRODUCTORY ASSET SWAP ---
   {
-    title: "Supplier Invoice on Credit",
+    title: "Stocking the Pantry",
     level: 1,
     stage: 1,
-    conceptTag: "Inventory & Payables",
-    story: "Our coffee bean distributor delivered ₹12,000 worth of premium beans and fresh milk. The invoice terms state: 'Net 30 days.' We paid zero cash at delivery.",
-    question: "How does receiving this inventory on supplier credit affect our books today?",
+    conceptTag: "Cash to Inventory (Asset Swap)",
+    story: "Welcome to Sharma's Café! The shop has been closed for months and our coffee shelves are completely bare. We have ₹40,000 cash in our bank. To open the doors, we buy our first bulk bag of fresh coffee beans for ₹5,000 and pay cash right away at delivery.",
+    question: "What happens to our money and café stock today?",
     options: [
       {
         label: "A",
-        text: "Inventory rises (+₹12,000), Accounts Payable rises (+₹12,000), and Cash remains unchanged.",
+        text: "Cash drops by ₹5,000, and our Inventory increases by ₹5,000 in fresh coffee beans.",
         correct: true,
-        feedback: "Spot on! We gained ₹12,000 in physical stock (Inventory asset), but because we pay in 30 days, we recorded a ₹12,000 obligation to our supplier (Accounts Payable liability). Not a single rupee of cash left the bank!"
+        feedback: "Spot on! You simply traded one asset (cash) for another asset (coffee beans). Your total business wealth hasn't dropped—it just took the form of fresh ingredients so you can start brewing!"
       },
       {
         label: "B",
-        text: "Cash drops by ₹12,000 immediately because we purchased ingredients.",
-        feedback: "Not yet! Because the supplier extended credit terms, no cash leaves our account today. This shows why cash flow timing differs from buying stock."
+        text: "We lost ₹5,000 and got nothing valuable in return.",
+        feedback: "Not at all! You received valuable coffee beans that will soon be sold to customers for a profit. That stock is a valuable resource called Inventory."
       },
       {
         label: "C",
-        text: "Net profit decreases immediately by ₹12,000 as an expense.",
-        feedback: "Careful! Buying inventory adds an asset; it only becomes an expense (Cost of Goods Sold) when the coffee is brewed and sold to customers."
+        text: "Our cash in bank increased to ₹45,000.",
+        feedback: "Paying money decreases your bank cash, not increases it."
       }
     ],
-    reward: { inventory: 12000, payables: 12000 },
+    reward: { cash: -5000, inventory: 5000 },
     renovation: "Repair tables"
   },
+
+  // --- LEVEL 2: FIRST CASH SALES & PROFIT ---
   {
-    title: "The Corporate Credit Sale",
+    title: "Morning Rush & First Profits",
     level: 2,
     stage: 1,
-    conceptTag: "Revenue vs. Cash",
-    story: "A tech company ordered ₹15,000 of artisanal coffees and pastries for a team hackathon. The ingredients cost us ₹9,000 from inventory. Their accountant will wire payment next month.",
-    question: "How should this sale on credit be recorded on our financial books today?",
+    conceptTag: "Revenue, Costs & Net Profit",
+    story: "Morning rush! Eager customers line up outside. We brew and sell ₹8,000 worth of delicious cappuccinos. The beans and milk used cost us ₹3,000 from our inventory. Customers pay cash and UPI on the spot.",
+    question: "How do our cash, inventory, and profit change today?",
     options: [
       {
         label: "A",
-        text: "Accounts Receivable rises (+₹15,000), Inventory drops (-₹9,000), Net Profit rises (+₹6,000), and Cash is unchanged.",
+        text: "Cash rises (+₹8,000), Inventory drops (-₹3,000), and we earned ₹5,000 in Net Profit!",
         correct: true,
-        feedback: "Brilliant! Under accrual accounting, you delivered the order: ₹15,000 revenue minus ₹9,000 ingredient cost yields ₹6,000 net profit. But cash sits in Accounts Receivable until they wire the funds!"
+        feedback: "Brilliant! Revenue (₹8,000) minus Cost of Goods Sold (₹3,000) = ₹5,000 Net Profit! Cash flows straight into your bank, and the used beans leave your shelves."
       },
       {
         label: "B",
-        text: "Cash in bank rises by ₹15,000 because we completed a profitable sale.",
-        feedback: "Common trap! A confirmed credit sale is not liquid cash in your bank. You cannot spend customer promises to pay rent or payroll today."
+        text: "Net Profit is ₹8,000 because customers paid us ₹8,000 in cash.",
+        feedback: "Almost! That ₹8,000 is Revenue (top-line sales). You must subtract the ₹3,000 of beans you consumed to calculate actual Net Profit."
       },
       {
         label: "C",
-        text: "We cannot record any profit until the customer transfers cash next month.",
-        feedback: "Accounting rules recognize revenue and profit when earned/delivered. We recognize ₹6,000 profit now along with Accounts Receivable."
+        text: "Our cash didn't change because we only sold coffee.",
+        feedback: "Since customers paid cash and UPI on the spot, ₹8,000 of actual liquid money entered the bank account."
       }
     ],
-    reward: { receivables: 15000, inventory: -9000, profit: 6000 },
+    reward: { cash: 8000, inventory: -3000, profit: 5000 },
     renovation: "Repair espresso machine"
   },
+
+  // --- LEVEL 3: INTRODUCING SUPPLIER CREDIT (ACCOUNTS PAYABLE) ---
   {
-    title: "Settling the Supplier Bill",
+    title: "Buying on Supplier Credit",
     level: 3,
     stage: 1,
-    conceptTag: "Settling Liabilities",
-    story: "Day 30 has arrived! The supplier's ₹12,000 invoice from Level 1 is due today. We transfer ₹12,000 from our bank account to settle the bill in full.",
+    conceptTag: "Supplier Credit & Payables",
+    story: "Demand is surging! A dairy distributor delivers ₹10,000 of milk and bakery stock. Instead of asking for cash today, the distributor invoices us with 'Payment due in 30 days.' We paid zero cash at delivery.",
+    question: "How does receiving this stock on supplier credit affect our books today?",
+    options: [
+      {
+        label: "A",
+        text: "Inventory rises (+₹10,000), Accounts Payable rises (+₹10,000), and Cash remains unchanged.",
+        correct: true,
+        feedback: "Exact! You gained ₹10,000 of valuable inventory, but created a promise to pay later (Accounts Payable liability). No cash left the bank today!"
+      },
+      {
+        label: "B",
+        text: "Cash drops by ₹10,000 immediately.",
+        feedback: "Remember, the supplier gave us credit terms! You haven't handed over any cash yet."
+      },
+      {
+        label: "C",
+        text: "Net profit decreases immediately by ₹10,000 as an expense.",
+        feedback: "Buying stock swaps a liability for an asset. It only becomes an expense when the milk and pastries are sold."
+      }
+    ],
+    reward: { inventory: 10000, payables: 10000 },
+    renovation: "Restock counter"
+  },
+
+  // --- LEVEL 4: CORPORATE SALE ON CREDIT (ACCOUNTS RECEIVABLE) ---
+  {
+    title: "The Corporate Credit Order",
+    level: 4,
+    stage: 1,
+    conceptTag: "Revenue vs. Cash (Receivables)",
+    story: "A nearby tech office orders ₹15,000 of catering for their hackathon (using ₹6,000 of our inventory). Their finance department will wire the ₹15,000 payment next month ('Accounts Receivable').",
+    question: "How should this credit sale be recognized on our books today?",
+    options: [
+      {
+        label: "A",
+        text: "Accounts Receivable rises (+₹15,000), Inventory drops (-₹6,000), Net Profit rises (+₹9,000), and Cash is unchanged.",
+        correct: true,
+        feedback: "Spot on! Under accrual accounting, you delivered the order and earned ₹9,000 profit (₹15,000 sale - ₹6,000 cost). But cash sits in Accounts Receivable until the wire arrives!"
+      },
+      {
+        label: "B",
+        text: "Cash in bank increases by ₹15,000 right now.",
+        feedback: "A promise to pay is not cash in the bank. You cannot spend accounts receivable until the client actually wires the money."
+      },
+      {
+        label: "C",
+        text: "We cannot record any profit until the cash arrives next month.",
+        feedback: "Accounting recognizes revenue and profit when goods are delivered, creating an Accounts Receivable asset."
+      }
+    ],
+    reward: { receivables: 15000, inventory: -6000, profit: 9000 },
+    renovation: "Open patio"
+  },
+
+  // --- LEVEL 5: SETTLING THE SUPPLIER BILL (CLEARING LIABILITIES) ---
+  {
+    title: "Settling the Supplier Bill",
+    level: 5,
+    stage: 1,
+    conceptTag: "Settling Liabilities (No Double Count)",
+    story: "Day 30 arrives! The dairy distributor's ₹10,000 invoice from Day 3 is due today. We transfer ₹10,000 from our bank to settle the bill in full.",
     question: "How does paying this supplier invoice affect our balance sheet and profit?",
     options: [
       {
         label: "A",
-        text: "Cash decreases (-₹12,000) and Accounts Payable decreases (-₹12,000). Net profit is NOT deducted again.",
+        text: "Cash decreases (-₹10,000) and Accounts Payable decreases (-₹10,000). Net profit is NOT deducted again.",
         correct: true,
-        feedback: "Masterclass! Paying an existing bill settles a liability using liquid cash. Deducting profit again would double-count the cost, since the inventory was already recorded when received!"
+        feedback: "Masterclass! Paying an existing bill settles an already-recorded liability using cash. Deducting profit again would be a double-counting mistake!"
       },
       {
         label: "B",
-        text: "Cash decreases (-₹12,000) and Net Profit decreases (-₹12,000) as a new expense today.",
-        feedback: "Double-counting hazard! If you deducted profit now and also when buying/using the inventory, you'd record the expense twice. Paying a payable simply clears an obligation."
+        text: "Cash drops by ₹10,000 and profit is reduced by ₹10,000 again today.",
+        feedback: "Double-counting trap! You already recorded the cost when using the supplies. This payment just clears an existing liability."
       },
       {
         label: "C",
-        text: "Inventory decreases (-₹12,000) because we transferred cash.",
-        feedback: "The coffee beans were already stocked on our shelves 30 days ago. Paying the invoice doesn't make beans vanish from our kitchen."
+        text: "Inventory drops by ₹10,000.",
+        feedback: "The supplies were already placed on our shelves weeks ago. Paying the bill doesn't remove items from the kitchen."
       }
     ],
-    reward: { cash: -12000, payables: -12000 },
-    renovation: "Restock counter"
+    reward: { cash: -10000, payables: -10000 },
+    renovation: "Upgrade seating"
   },
 
-  // --- STAGE 2: UNDERSTAND THE NUMBERS (Puzzles 4 - 6) ---
+  // --- LEVEL 6: COLLECTING THE RECEIVABLES ---
   {
-    title: "Collecting Old Invoices",
-    level: 4,
+    title: "Collecting the Receivables",
+    level: 6,
     stage: 2,
     conceptTag: "Cash Conversion Cycle",
-    story: "The tech startup from Level 2 finally wires the ₹15,000 for their catering order into our bank account!",
+    story: "The tech company from Day 4 finally wires the ₹15,000 for their catering order into our bank account!",
     question: "How does collecting this outstanding receivable affect our accounts?",
     options: [
       {
         label: "A",
         text: "Cash rises (+₹15,000), Accounts Receivable falls (-₹15,000), and Profit is unchanged.",
         correct: true,
-        feedback: "Exactly! Collecting an invoice converts a receivable into actual liquid cash. Profit was already booked when you made the sale, so it isn't recorded again."
+        feedback: "Exactly! Collecting an invoice converts a receivable into liquid cash. Profit was already recorded at the time of delivery, so it isn't counted again."
       },
       {
         label: "B",
@@ -134,137 +198,85 @@ const PUZZLES: Puzzle[] = [
       {
         label: "C",
         text: "Accounts Payable increases by ₹15,000.",
-        feedback: "Payables are debts you owe suppliers. This was an incoming payment from a client who owed you."
+        feedback: "Payables are debts you owe. This was an incoming payment from a client settling their debt to you."
       }
     ],
     reward: { cash: 15000, receivables: -15000 },
-    renovation: "Open patio"
+    renovation: "Paint the storefront"
   },
-  {
-    title: "Clearing Slow-Moving Stock",
-    level: 5,
-    stage: 2,
-    conceptTag: "Inventory Turnover",
-    story: "We have ₹6,000 of seasonal syrups expiring soon. We run a 'Weekend Flash Sale' and sell them all for ₹8,000 in immediate cash.",
-    question: "What is the net impact on our company books from clearing this inventory?",
-    options: [
-      {
-        label: "A",
-        text: "Cash rises (+₹8,000), Inventory drops (-₹6,000), and Net Profit gains (+₹2,000).",
-        correct: true,
-        feedback: "Outstanding! You freed up ₹6,000 trapped in perishable stock, generated ₹8,000 in fresh cash, and banked ₹2,000 net profit."
-      },
-      {
-        label: "B",
-        text: "Cash rises by ₹8,000, but inventory remains unchanged.",
-        feedback: "When customers take the syrups home, that inventory leaves your shelves and must be deducted from your books."
-      },
-      {
-        label: "C",
-        text: "This causes a ₹2,000 net loss because we discounted prices.",
-        feedback: "You sold for ₹8,000 merchandise that cost you ₹6,000. That is a positive ₹2,000 gain!"
-      }
-    ],
-    reward: { cash: 8000, inventory: -6000, profit: 2000 },
-    renovation: "Upgrade seating"
-  },
+
+  // --- LEVEL 7: OPERATING OVERHEAD (OPEX) ---
   {
     title: "Operating Fixed Overhead",
-    level: 6,
+    level: 7,
     stage: 2,
     conceptTag: "Operating Expenses (OpEx)",
-    story: "Monthly café rent and electricity bill total ₹8,000. We write a cheque to pay the landlord today.",
-    question: "How does paying this monthly operating expense in cash appear on the books?",
+    story: "Monthly café rent and electricity total ₹8,000. Unlike inventory, rent is an ongoing operational service that doesn't leave an asset on the shelves. We pay ₹8,000 cash to the landlord.",
+    question: "How does paying this monthly operating expense appear on the books?",
     options: [
       {
         label: "A",
         text: "Cash decreases (-₹8,000) and Net Profit decreases (-₹8,000) as an operating expense.",
         correct: true,
-        feedback: "Correct! Operating expenses directly consume cash and reduce net profit because no resaleable asset is acquired."
+        feedback: "Spot on! Operating expenses directly consume cash and reduce net profit because no resaleable asset is acquired."
       },
       {
         label: "B",
-        text: "Inventory increases by ₹8,000 because the café stayed open.",
-        feedback: "Rent and electricity are operational services, not physical goods you can resell. They are expenses, not inventory."
+        text: "Inventory increases by ₹8,000 because the café was open.",
+        feedback: "Rent is an operating expense, not physical stock you can resell."
       },
       {
         label: "C",
         text: "Accounts Payable increases by ₹8,000.",
-        feedback: "Because we paid cash today, no liability was left unpaid."
+        feedback: "Since we paid in cash today, no liability was left unpaid."
       }
     ],
     reward: { cash: -8000, profit: -8000 },
-    renovation: "Paint the storefront"
+    renovation: "Install new machine"
   },
 
-  // --- STAGE 3: EVALUATE A COMPANY (Puzzles 7 - 9) ---
+  // --- LEVEL 8: CAPITAL INVESTMENT & PAYBACK ---
   {
-    title: "Equipment & Liquidity Buffer",
-    level: 7,
+    title: "Equipment CapEx & Liquidity Buffer",
+    level: 8,
     stage: 3,
     conceptTag: "CapEx vs Liquidity",
-    story: "A commercial nitro-tap machine costs ₹15,000 in cash. It is projected to yield ₹5,000 extra profit monthly.",
-    question: "Before committing the ₹15,000 cash, what is the most critical financial checkpoint?",
+    story: "A commercial nitro-cold brew dispenser costs ₹12,000 in cash. It is projected to generate ₹4,000 in monthly high-margin profit.",
+    question: "Before committing ₹12,000 cash, what is the most critical financial test?",
     options: [
       {
         label: "A",
-        text: "Confirm our remaining cash buffer can cover upcoming bills and calculate the payback period.",
+        text: "Confirm our remaining cash buffer can still pay upcoming bills and calculate the payback period.",
         correct: true,
-        feedback: "Wise move! A business can be profitable on paper but fail if a capital expenditure drains cash below what is needed for payroll and payables."
+        feedback: "Wise move! A company can be profitable on paper but fail if a capital expenditure drains cash below what is needed for daily operations."
       },
       {
         label: "B",
-        text: "Buy immediately as long as competitors don't have this model.",
+        text: "Buy immediately as long as competitors don't have it.",
         feedback: "Equipment purchases must make economic sense and maintain safe operational liquidity."
       },
       {
         label: "C",
-        text: "Never invest in machinery under any condition.",
-        feedback: "Productive capital assets drive long-term business growth. The discipline is pacing purchases with cash buffers."
+        text: "Never spend cash on equipment under any circumstances.",
+        feedback: "Productive assets drive business growth. The discipline is pacing purchases with safe cash buffers."
       }
     ],
-    reward: { cash: -15000, profit: 5000 },
-    renovation: "Install new machine"
-  },
-  {
-    title: "Financing Growth with Debt",
-    level: 8,
-    stage: 3,
-    conceptTag: "Solvency & Leverage",
-    story: "To open a second café counter, a bank approves a ₹20,000 equipment credit line, depositing the cash into our account today.",
-    question: "How does receiving this loan affect our balance sheet today?",
-    options: [
-      {
-        label: "A",
-        text: "Cash rises (+₹20,000) and Accounts Payable/Debt rises (+₹20,000). Profit is unaffected.",
-        correct: true,
-        feedback: "Precise accounting! Borrowed cash gives liquidity, but creates an equal repayment liability. Debt is not revenue—it does not create profit!"
-      },
-      {
-        label: "B",
-        text: "Net Profit rises (+₹20,000) because money arrived in our bank account.",
-        feedback: "Crucial rule: Borrowed money must be repaid with interest. Mistaking borrowed capital for profit is a fatal financial blunder."
-      },
-      {
-        label: "C",
-        text: "Cash is unchanged until we buy equipment.",
-        feedback: "The loan proceeds are in your account right now, expanding both your cash asset and your liabilities."
-      }
-    ],
-    reward: { cash: 20000, payables: 20000 },
+    reward: { cash: -12000, profit: 4000 },
     renovation: "Unlock second location"
   },
+
+  // --- LEVEL 9: CONTRIBUTION MARGIN & BREAK-EVEN ---
   {
     title: "Unit Contribution & Break-Even",
     level: 9,
     stage: 3,
     conceptTag: "Break-Even Economics",
-    story: "Fixed monthly café overhead is ₹30,000. Each artisanal latte sells for ₹200 with ₹80 in ingredient costs (giving a ₹120 contribution margin).",
-    question: "How many lattes must we sell each month to break even on our fixed costs?",
+    story: "Fixed café rent and salaries are ₹30,000/month. We sell signature lattes for ₹200 with ₹80 in ingredient costs (a contribution margin of ₹120 per cup).",
+    question: "How many cups must we sell each month just to break even on our fixed costs?",
     options: [
       {
         label: "A",
-        text: "250 cups (₹30,000 fixed costs ÷ ₹120 contribution margin per cup).",
+        text: "250 cups (₹30,000 fixed overhead ÷ ₹120 contribution margin per cup).",
         correct: true,
         feedback: "Exact math! Break-even volume = Fixed Costs ÷ Unit Contribution. After 250 cups cover the rent, every extra cup contributes ₹120 directly to net profit!"
       },
@@ -276,40 +288,40 @@ const PUZZLES: Puzzle[] = [
       {
         label: "C",
         text: "500 cups.",
-        feedback: "500 cups produces ₹60,000 in contribution—twice your required break-even volume."
+        feedback: "500 cups produces ₹60,000 contribution, double your required break-even volume."
       }
     ],
     reward: { cash: 12000, profit: 12000 },
     renovation: "Add delivery counter"
   },
 
-  // --- STAGE 4 & CAPSTONE: SAVE THE BUSINESS (Puzzle 10) ---
+  // --- LEVEL 10: THE TURNAROUND AUDIT ---
   {
     title: "The Turnaround Audit",
     level: 10,
     stage: 4,
     conceptTag: "Working Capital Health",
-    story: "Quarterly Audit: Sharma's Café is generating positive unit margins, converting receivables smoothly, and servicing liabilities comfortably.",
-    question: "What core financial principle has successfully turned Sharma's Café around?",
+    story: "Quarterly Audit: Sharma's Café is generating strong unit margins, converting receivables smoothly, and maintaining a healthy liquidity buffer.",
+    question: "What core financial principle has successfully saved Sharma's Café from failure?",
     options: [
       {
         label: "A",
-        text: "Sustainable businesses require both profitable unit economics AND disciplined working capital liquidity.",
+        text: "A sustainable business requires both profitable unit economics AND disciplined working capital liquidity.",
         correct: true,
         feedback: "You've earned your Master of Business insight! Revenue and profit measure value created, but cash flow and working capital keep the doors open. Sharma's Café is fully saved!"
       },
       {
         label: "B",
-        text: "As long as top-line sales grow, cash flow and debt management take care of themselves.",
+        text: "As long as sales grow, cash flow and debt take care of themselves.",
         feedback: "The classic trap! Uncontrolled growth without working capital discipline is the leading cause of sudden insolvency."
       },
       {
         label: "C",
         text: "Accounting is just numbers for tax filings, not managing a business.",
-        feedback: "Financial statements are the operational dashboard of any business, from a corner coffee shop to a public multinational."
+        feedback: "Financial statements are the operational cockpit of any business, from a café to a public conglomerate."
       }
     ],
-    reward: { cash: 15000, payables: -10000, profit: 10000 },
+    reward: { cash: 15000, payables: -5000, profit: 10000 },
     renovation: "Save the business"
   }
 ];
@@ -322,7 +334,7 @@ function formatINR(val: number): string {
 
 const DEFAULT_METRICS: BusinessMetrics = {
   cash: 40000,
-  inventory: 18000,
+  inventory: 10000,
   receivables: 0,
   payables: 0,
   profit: 0,
@@ -352,10 +364,10 @@ export default function Home() {
   // Load saved progress on mount
   useEffect(() => {
     try {
-      const savedMetrics = localStorage.getItem("cash_crumbs_metrics_v2");
-      const savedCompleted = localStorage.getItem("cash_crumbs_completed_v2");
-      const savedDecor = localStorage.getItem("cash_crumbs_decor_v2");
-      const onboardingSeen = localStorage.getItem("cash_crumbs_onboarding_v2");
+      const savedMetrics = localStorage.getItem("cash_crumbs_metrics_v3");
+      const savedCompleted = localStorage.getItem("cash_crumbs_completed_v3");
+      const savedDecor = localStorage.getItem("cash_crumbs_decor_v3");
+      const onboardingSeen = localStorage.getItem("cash_crumbs_onboarding_v3");
 
       if (savedMetrics) {
         const parsed = JSON.parse(savedMetrics);
@@ -363,7 +375,7 @@ export default function Home() {
           cash: typeof parsed.cash === "number" ? parsed.cash : DEFAULT_METRICS.cash,
           inventory: typeof parsed.inventory === "number" ? parsed.inventory : DEFAULT_METRICS.inventory,
           receivables: typeof parsed.receivables === "number" ? parsed.receivables : DEFAULT_METRICS.receivables,
-          payables: typeof parsed.payables === "number" ? parsed.payables : (typeof parsed.debt === "number" ? parsed.debt : DEFAULT_METRICS.payables),
+          payables: typeof parsed.payables === "number" ? parsed.payables : DEFAULT_METRICS.payables,
           profit: typeof parsed.profit === "number" ? parsed.profit : DEFAULT_METRICS.profit,
           stars: typeof parsed.stars === "number" ? parsed.stars : DEFAULT_METRICS.stars,
         });
@@ -372,7 +384,7 @@ export default function Home() {
       if (savedDecor) setDecorChoices(JSON.parse(savedDecor));
       setMuted(sounds.isMuted());
 
-      // Show onboarding if never seen or brand new player
+      // Show onboarding if never seen
       if (!onboardingSeen) {
         setShowOnboarding(true);
       }
@@ -384,9 +396,9 @@ export default function Home() {
   // Save updates to localStorage
   useEffect(() => {
     try {
-      localStorage.setItem("cash_crumbs_metrics_v2", JSON.stringify(metrics));
-      localStorage.setItem("cash_crumbs_completed_v2", JSON.stringify(completed));
-      localStorage.setItem("cash_crumbs_decor_v2", JSON.stringify(decorChoices));
+      localStorage.setItem("cash_crumbs_metrics_v3", JSON.stringify(metrics));
+      localStorage.setItem("cash_crumbs_completed_v3", JSON.stringify(completed));
+      localStorage.setItem("cash_crumbs_decor_v3", JSON.stringify(decorChoices));
     } catch {
       // ignore
     }
@@ -412,7 +424,7 @@ export default function Home() {
   function handleStartFirstDay() {
     setShowOnboarding(false);
     try {
-      localStorage.setItem("cash_crumbs_onboarding_v2", "true");
+      localStorage.setItem("cash_crumbs_onboarding_v3", "true");
     } catch {
       // ignore
     }
@@ -443,6 +455,12 @@ export default function Home() {
         }));
 
         setCompleted((items) => [...items, current.renovation]);
+
+        // Automatically assign default decor choice so the visual change is made right away!
+        const defaultStyle = DECOR_OPTIONS[current.renovation]?.[0];
+        if (defaultStyle) {
+          setDecorChoices((prev) => ({ ...prev, [current.renovation]: defaultStyle }));
+        }
       }
     } else {
       sounds.playErrorTone();
@@ -477,10 +495,10 @@ export default function Home() {
     setShowDecorSelector(null);
     setShowJournal(false);
     try {
-      localStorage.removeItem("cash_crumbs_metrics_v2");
-      localStorage.removeItem("cash_crumbs_completed_v2");
-      localStorage.removeItem("cash_crumbs_decor_v2");
-      localStorage.removeItem("cash_crumbs_onboarding_v2");
+      localStorage.removeItem("cash_crumbs_metrics_v3");
+      localStorage.removeItem("cash_crumbs_completed_v3");
+      localStorage.removeItem("cash_crumbs_decor_v3");
+      localStorage.removeItem("cash_crumbs_onboarding_v3");
     } catch {
       // ignore
     }
@@ -629,7 +647,7 @@ export default function Home() {
         >
           <div className="flex flex-col items-start leading-none">
             <span className="text-[10px] font-bold text-emerald-100 tracking-widest opacity-90">
-              LEVEL {nextPuzzle.level} • STAGE {nextPuzzle.stage}
+              DAY {nextPuzzle.level} • STAGE {nextPuzzle.stage}
             </span>
             <span className="text-white text-shadow font-black">
               {completed.length >= PUZZLES.length ? "SAVED! PLAY AGAIN" : "PLAY NEXT DAY"}
@@ -832,17 +850,31 @@ function PuzzleModal({
               <p className="text-xs md:text-sm leading-relaxed">{feedback}</p>
 
               {success && (
-                <div className="mt-3 pt-3 border-t border-emerald-800/80 flex flex-wrap items-center justify-between gap-2 text-xs font-heading font-black uppercase tracking-wider text-emerald-300">
-                  <div className="flex items-center gap-1.5">
-                    <span>+1 INSIGHT STAR</span>
-                    <span>•</span>
-                    <span>{puzzle.renovation} READY TO DECORATE!</span>
+                <div className="mt-3 pt-3 border-t border-emerald-800/80 space-y-2">
+                  {/* Real Balance Sheet Movement Pill */}
+                  <div className="rounded-xl bg-black/40 border border-emerald-500/40 p-2 flex flex-wrap items-center justify-between gap-1 text-[11px] font-bold text-amber-200">
+                    <span className="text-emerald-300 font-black">⚡ BALANCE SHEET MOVEMENT:</span>
+                    <div className="flex gap-2">
+                      {puzzle.reward.cash ? <span className={puzzle.reward.cash > 0 ? "text-emerald-300" : "text-rose-300"}>Cash {puzzle.reward.cash > 0 ? "+" : ""}{formatINR(puzzle.reward.cash)}</span> : null}
+                      {puzzle.reward.inventory ? <span className={puzzle.reward.inventory > 0 ? "text-amber-300" : "text-rose-300"}>Stock {puzzle.reward.inventory > 0 ? "+" : ""}{formatINR(puzzle.reward.inventory)}</span> : null}
+                      {puzzle.reward.receivables ? <span className="text-sky-300">Receivables +{formatINR(puzzle.reward.receivables)}</span> : null}
+                      {puzzle.reward.payables ? <span className={puzzle.reward.payables > 0 ? "text-rose-300" : "text-emerald-300"}>Payables {puzzle.reward.payables > 0 ? "+" : ""}{formatINR(puzzle.reward.payables)}</span> : null}
+                      {puzzle.reward.profit ? <span className={puzzle.reward.profit > 0 ? "text-purple-300" : "text-red-300"}>Profit {puzzle.reward.profit > 0 ? "+" : ""}{formatINR(puzzle.reward.profit)}</span> : null}
+                    </div>
                   </div>
-                  {isAlreadyCompleted && (
-                    <span className="text-[10px] text-amber-300 font-bold lowercase italic">
-                      (Completed previously)
-                    </span>
-                  )}
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-heading font-black uppercase tracking-wider text-emerald-300">
+                    <div className="flex items-center gap-1.5">
+                      <span>+1 INSIGHT STAR</span>
+                      <span>•</span>
+                      <span>{puzzle.renovation} RESTORED IN CAFÉ!</span>
+                    </div>
+                    {isAlreadyCompleted && (
+                      <span className="text-[10px] text-amber-300 font-bold lowercase italic">
+                        (Completed previously)
+                      </span>
+                    )}
+                  </div>
                 </div>
               )}
             </div>
@@ -859,7 +891,7 @@ function PuzzleModal({
                 onClick={onContinue}
                 className="btn-gs-green font-heading px-5 py-2.5 text-sm md:text-base font-extrabold uppercase tracking-wider rounded-xl flex items-center gap-2 shadow-lg ml-auto"
               >
-                <span>CHOOSE DECORATION</span>
+                <span>CHOOSE DECORATION STYLE</span>
                 <span>✨</span>
               </button>
             ) : (

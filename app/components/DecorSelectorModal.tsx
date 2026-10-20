@@ -12,7 +12,7 @@ export type DecorChoice = {
   description: string;
 };
 
-const DECOR_OPTIONS: Record<string, DecorChoice[]> = {
+export const DECOR_OPTIONS: Record<string, DecorChoice[]> = {
   "Repair tables": [
     { id: "rustic_wood", name: "Warm Oak Tables", previewColor: "#854d0e", accentColor: "#fef08a", icon: "🪑", description: "Cozy, traditional solid oak tables." },
     { id: "modern_marble", name: "Marble Bistro", previewColor: "#475569", accentColor: "#e2e8f0", icon: "☕", description: "Sleek, polished white marble tops." },

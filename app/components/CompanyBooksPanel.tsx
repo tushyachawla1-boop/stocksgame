@@ -111,6 +111,25 @@ export default function CompanyBooksPanel({
         </div>
       </div>
 
+      {/* Active Transaction Applied Banner */}
+      {recentDelta && Object.values(recentDelta).some((v) => typeof v === "number" && v !== 0) && (
+        <div className="mb-3.5 rounded-2xl border-2 border-yellow-400/80 bg-gradient-to-r from-amber-950 via-emerald-950 to-amber-950 p-2.5 px-4 text-xs font-black text-yellow-200 flex flex-wrap items-center justify-between gap-2 shadow-[0_0_20px_rgba(250,204,21,0.3)] animate-modal-pop">
+          <div className="flex items-center gap-2">
+            <span className="text-base animate-bounce">⚡</span>
+            <span>
+              LEDGER UPDATED:{" "}
+              {Object.entries(recentDelta)
+                .filter(([_, v]) => typeof v === "number" && v !== 0)
+                .map(([k, v]) => `${k.toUpperCase()} ${v! > 0 ? "+" : ""}${formatINR(v!)}`)
+                .join("  |  ")}
+            </span>
+          </div>
+          <span className="text-[10px] font-black uppercase tracking-wider bg-yellow-400/20 text-yellow-300 px-2.5 py-0.5 rounded-full border border-yellow-400/40">
+            Live Changes Saved ✓
+          </span>
+        </div>
+      )}
+
       {/* Grid of 5 Real Financial Accounts */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 md:gap-3">
         {cards.map((card) => {
