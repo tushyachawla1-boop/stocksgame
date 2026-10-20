@@ -7,208 +7,393 @@ import DecorSelectorModal, { DecorChoice } from "./components/DecorSelectorModal
 import TaskJournalModal from "./components/TaskJournalModal";
 import ConfettiEffect from "./components/ConfettiEffect";
 import { sounds } from "./components/SoundManager";
-
-type Metrics = {
-  cash: number;
-  inventory: number;
-  debt: number;
-  profit: number;
-  stars: number;
-};
+import CompanyBooksPanel, { BusinessMetrics } from "./components/CompanyBooksPanel";
+import ProgressionMapModal from "./components/ProgressionMapModal";
+import MarketTimeMachineModal from "./components/MarketTimeMachineModal";
+import OnboardingModal from "./components/OnboardingModal";
 
 type Puzzle = {
   title: string;
   level: number;
+  stage: number;
+  conceptTag: string;
   story: string;
   question: string;
   options: { label: string; text: string; correct?: boolean; feedback: string }[];
-  reward: { cash?: number; debt?: number; inventory?: number; profit?: number };
+  reward: Partial<Record<keyof BusinessMetrics, number>>;
   renovation: string;
 };
 
-const puzzles: Puzzle[] = [
+const PUZZLES: Puzzle[] = [
+  // --- STAGE 1: RUN THE BUSINESS (Puzzles 1 - 3) ---
   {
-    title: "The Missing Cash",
+    title: "Supplier Invoice on Credit",
     level: 1,
-    story: "We sold ₹50,000 worth of coffee today on paper, but the bank account barely moved. A lot of customers paid us on credit.",
-    question: "What is the healthiest first move for our working capital?",
+    stage: 1,
+    conceptTag: "Inventory & Payables",
+    story: "Our coffee bean distributor delivered ₹12,000 worth of premium beans and fresh milk. The invoice terms state: 'Net 30 days.' We paid zero cash at delivery.",
+    question: "How does receiving this inventory on supplier credit affect our books today?",
     options: [
-      { label: "A", text: "Offer a small discount for customers who pay upfront.", correct: true, feedback: "Exactly. Faster collections turn sales sitting in receivables into usable cash without adding debt." },
-      { label: "B", text: "Take a high-interest short-term loan immediately.", feedback: "That gives us cash, but adds interest and another liability. Fixing collections is cheaper first." },
-      { label: "C", text: "Stop paying suppliers until customers pay.", feedback: "Delaying suppliers can damage trust and may create late fees. It doesn't solve the underlying collection problem." }
+      {
+        label: "A",
+        text: "Inventory rises (+₹12,000), Accounts Payable rises (+₹12,000), and Cash remains unchanged.",
+        correct: true,
+        feedback: "Spot on! We gained ₹12,000 in physical stock (Inventory asset), but because we pay in 30 days, we recorded a ₹12,000 obligation to our supplier (Accounts Payable liability). Not a single rupee of cash left the bank!"
+      },
+      {
+        label: "B",
+        text: "Cash drops by ₹12,000 immediately because we purchased ingredients.",
+        feedback: "Not yet! Because the supplier extended credit terms, no cash leaves our account today. This shows why cash flow timing differs from buying stock."
+      },
+      {
+        label: "C",
+        text: "Net profit decreases immediately by ₹12,000 as an expense.",
+        feedback: "Careful! Buying inventory adds an asset; it only becomes an expense (Cost of Goods Sold) when the coffee is brewed and sold to customers."
+      }
     ],
-    reward: { cash: 8000, debt: 0 },
+    reward: { inventory: 12000, payables: 12000 },
     renovation: "Repair tables"
   },
   {
-    title: "What's Ours?",
+    title: "The Corporate Credit Sale",
     level: 2,
-    story: "Mr. Sharma has found five items in the books. He wants to know which ones are resources the café owns or controls.",
-    question: "Which group contains only assets?",
+    stage: 1,
+    conceptTag: "Revenue vs. Cash",
+    story: "A tech company ordered ₹15,000 of artisanal coffees and pastries for a team hackathon. The ingredients cost us ₹9,000 from inventory. Their accountant will wire payment next month.",
+    question: "How should this sale on credit be recorded on our financial books today?",
     options: [
-      { label: "A", text: "Cash, coffee machine, inventory.", correct: true, feedback: "Correct. These are resources controlled by the café that can provide future economic value." },
-      { label: "B", text: "Bank loan, supplier bill, cash.", feedback: "Loans and supplier bills are liabilities. Cash is an asset, but the group is mixed." },
-      { label: "C", text: "Rent expense, wages, bank loan.", feedback: "Expenses are costs, and a bank loan is a liability. None of these form an all-asset group." }
+      {
+        label: "A",
+        text: "Accounts Receivable rises (+₹15,000), Inventory drops (-₹9,000), Net Profit rises (+₹6,000), and Cash is unchanged.",
+        correct: true,
+        feedback: "Brilliant! Under accrual accounting, you delivered the order: ₹15,000 revenue minus ₹9,000 ingredient cost yields ₹6,000 net profit. But cash sits in Accounts Receivable until they wire the funds!"
+      },
+      {
+        label: "B",
+        text: "Cash in bank rises by ₹15,000 because we completed a profitable sale.",
+        feedback: "Common trap! A confirmed credit sale is not liquid cash in your bank. You cannot spend customer promises to pay rent or payroll today."
+      },
+      {
+        label: "C",
+        text: "We cannot record any profit until the customer transfers cash next month.",
+        feedback: "Accounting rules recognize revenue and profit when earned/delivered. We recognize ₹6,000 profit now along with Accounts Receivable."
+      }
     ],
-    reward: { cash: 3000 },
+    reward: { receivables: 15000, inventory: -9000, profit: 6000 },
     renovation: "Repair espresso machine"
   },
   {
-    title: "Profit Isn't Cash",
+    title: "Settling the Supplier Bill",
     level: 3,
-    story: "The café shows a ₹20,000 profit this month, yet cash fell. Customers bought on credit and we also paid for new equipment.",
-    question: "Which statement explains this?",
+    stage: 1,
+    conceptTag: "Settling Liabilities",
+    story: "Day 30 has arrived! The supplier's ₹12,000 invoice from Level 1 is due today. We transfer ₹12,000 from our bank account to settle the bill in full.",
+    question: "How does paying this supplier invoice affect our balance sheet and profit?",
     options: [
-      { label: "A", text: "Profit and cash are always the same.", feedback: "They aren't. Accounting profit can include credit sales and non-cash items." },
-      { label: "B", text: "Profit can rise while cash falls because timing and investing payments differ.", correct: true, feedback: "Yes. Profit measures performance under accounting rules; cash measures money actually received and paid." },
-      { label: "C", text: "The profit number must be fake.", feedback: "Not necessarily. The income statement and cash flow statement answer different questions." }
+      {
+        label: "A",
+        text: "Cash decreases (-₹12,000) and Accounts Payable decreases (-₹12,000). Net profit is NOT deducted again.",
+        correct: true,
+        feedback: "Masterclass! Paying an existing bill settles a liability using liquid cash. Deducting profit again would double-count the cost, since the inventory was already recorded when received!"
+      },
+      {
+        label: "B",
+        text: "Cash decreases (-₹12,000) and Net Profit decreases (-₹12,000) as a new expense today.",
+        feedback: "Double-counting hazard! If you deducted profit now and also when buying/using the inventory, you'd record the expense twice. Paying a payable simply clears an obligation."
+      },
+      {
+        label: "C",
+        text: "Inventory decreases (-₹12,000) because we transferred cash.",
+        feedback: "The coffee beans were already stocked on our shelves 30 days ago. Paying the invoice doesn't make beans vanish from our kitchen."
+      }
     ],
-    reward: { cash: 6000, profit: 5000 },
+    reward: { cash: -12000, payables: -12000 },
     renovation: "Restock counter"
   },
+
+  // --- STAGE 2: UNDERSTAND THE NUMBERS (Puzzles 4 - 6) ---
   {
-    title: "Inventory Trap",
+    title: "Collecting Old Invoices",
     level: 4,
-    story: "Our shelves look full, but ₹25,000 is tied up in slow-moving ingredients. Cash is getting tighter every week.",
-    question: "What should we do first?",
+    stage: 2,
+    conceptTag: "Cash Conversion Cycle",
+    story: "The tech startup from Level 2 finally wires the ₹15,000 for their catering order into our bank account!",
+    question: "How does collecting this outstanding receivable affect our accounts?",
     options: [
-      { label: "A", text: "Buy even more inventory because bulk buying feels cheaper.", feedback: "A lower unit cost isn't useful if the stock doesn't sell. It can trap scarce cash." },
-      { label: "B", text: "Measure turnover and reduce slow-moving stock.", correct: true, feedback: "Right. Inventory should support sales without unnecessarily tying up working capital." },
-      { label: "C", text: "Borrow money to keep the shelves full.", feedback: "Debt would fund an existing cash problem rather than fixing the inventory cycle." }
+      {
+        label: "A",
+        text: "Cash rises (+₹15,000), Accounts Receivable falls (-₹15,000), and Profit is unchanged.",
+        correct: true,
+        feedback: "Exactly! Collecting an invoice converts a receivable into actual liquid cash. Profit was already booked when you made the sale, so it isn't recorded again."
+      },
+      {
+        label: "B",
+        text: "Net profit increases by ₹15,000 because new money entered the bank.",
+        feedback: "Profit measures economic value creation when the sale was completed. Collecting the cash is simply shifting one asset (receivables) into another (cash)."
+      },
+      {
+        label: "C",
+        text: "Accounts Payable increases by ₹15,000.",
+        feedback: "Payables are debts you owe suppliers. This was an incoming payment from a client who owed you."
+      }
     ],
-    reward: { cash: 7000, inventory: -4000 },
+    reward: { cash: 15000, receivables: -15000 },
     renovation: "Open patio"
   },
   {
-    title: "Customers Who Don't Pay",
+    title: "Clearing Slow-Moving Stock",
     level: 5,
-    story: "A regular customer owes us ₹18,000. The sale happened last month, but the money hasn't arrived.",
-    question: "What account is most directly affected?",
+    stage: 2,
+    conceptTag: "Inventory Turnover",
+    story: "We have ₹6,000 of seasonal syrups expiring soon. We run a 'Weekend Flash Sale' and sell them all for ₹8,000 in immediate cash.",
+    question: "What is the net impact on our company books from clearing this inventory?",
     options: [
-      { label: "A", text: "Accounts receivable.", correct: true, feedback: "Correct. A credit sale creates a receivable until the customer pays." },
-      { label: "B", text: "Accounts payable.", feedback: "Payables are amounts the café owes suppliers and other creditors." },
-      { label: "C", text: "Owner's equity only.", feedback: "The immediate balance-sheet item is the receivable; equity is affected through profit, but that's not the direct account here." }
+      {
+        label: "A",
+        text: "Cash rises (+₹8,000), Inventory drops (-₹6,000), and Net Profit gains (+₹2,000).",
+        correct: true,
+        feedback: "Outstanding! You freed up ₹6,000 trapped in perishable stock, generated ₹8,000 in fresh cash, and banked ₹2,000 net profit."
+      },
+      {
+        label: "B",
+        text: "Cash rises by ₹8,000, but inventory remains unchanged.",
+        feedback: "When customers take the syrups home, that inventory leaves your shelves and must be deducted from your books."
+      },
+      {
+        label: "C",
+        text: "This causes a ₹2,000 net loss because we discounted prices.",
+        feedback: "You sold for ₹8,000 merchandise that cost you ₹6,000. That is a positive ₹2,000 gain!"
+      }
     ],
-    reward: { cash: 5000 },
+    reward: { cash: 8000, inventory: -6000, profit: 2000 },
     renovation: "Upgrade seating"
   },
   {
-    title: "Supplier Pressure",
+    title: "Operating Fixed Overhead",
     level: 6,
-    story: "Our coffee supplier gives us 30 days to pay. The bill is now due, and we need to protect cash without damaging the relationship.",
-    question: "Which response is most financially responsible?",
+    stage: 2,
+    conceptTag: "Operating Expenses (OpEx)",
+    story: "Monthly café rent and electricity bill total ₹8,000. We write a cheque to pay the landlord today.",
+    question: "How does paying this monthly operating expense in cash appear on the books?",
     options: [
-      { label: "A", text: "Ignore the supplier and hope they forget.", feedback: "Ignoring a payable can damage the relationship and may lead to penalties or supply disruption." },
-      { label: "B", text: "Discuss a realistic payment schedule while improving collections.", correct: true, feedback: "Good. It manages the payable transparently while addressing the cash-flow root cause." },
-      { label: "C", text: "Take the most expensive loan available.", feedback: "High-cost debt can make a short-term cash issue more expensive over time." }
+      {
+        label: "A",
+        text: "Cash decreases (-₹8,000) and Net Profit decreases (-₹8,000) as an operating expense.",
+        correct: true,
+        feedback: "Correct! Operating expenses directly consume cash and reduce net profit because no resaleable asset is acquired."
+      },
+      {
+        label: "B",
+        text: "Inventory increases by ₹8,000 because the café stayed open.",
+        feedback: "Rent and electricity are operational services, not physical goods you can resell. They are expenses, not inventory."
+      },
+      {
+        label: "C",
+        text: "Accounts Payable increases by ₹8,000.",
+        feedback: "Because we paid cash today, no liability was left unpaid."
+      }
     ],
-    reward: { cash: 4000, debt: -3000 },
+    reward: { cash: -8000, profit: -8000 },
     renovation: "Paint the storefront"
   },
+
+  // --- STAGE 3: EVALUATE A COMPANY (Puzzles 7 - 9) ---
   {
-    title: "The New Machine",
+    title: "Equipment & Liquidity Buffer",
     level: 7,
-    story: "A new espresso machine costs ₹30,000. It could increase capacity, but our cash buffer is already thin.",
-    question: "What should we evaluate before buying it?",
+    stage: 3,
+    conceptTag: "CapEx vs Liquidity",
+    story: "A commercial nitro-tap machine costs ₹15,000 in cash. It is projected to yield ₹5,000 extra profit monthly.",
+    question: "Before committing the ₹15,000 cash, what is the most critical financial checkpoint?",
     options: [
-      { label: "A", text: "Only whether the machine looks better.", feedback: "Appearance doesn't tell us whether the investment creates enough economic value." },
-      { label: "B", text: "Expected incremental cash flows, payback and our liquidity buffer.", correct: true, feedback: "Exactly. A capital purchase should be judged against expected benefits and the business's ability to absorb the cash outflow." },
-      { label: "C", text: "Whether a competitor bought one.", feedback: "A competitor's purchase doesn't establish that the investment works for our own economics." }
+      {
+        label: "A",
+        text: "Confirm our remaining cash buffer can cover upcoming bills and calculate the payback period.",
+        correct: true,
+        feedback: "Wise move! A business can be profitable on paper but fail if a capital expenditure drains cash below what is needed for payroll and payables."
+      },
+      {
+        label: "B",
+        text: "Buy immediately as long as competitors don't have this model.",
+        feedback: "Equipment purchases must make economic sense and maintain safe operational liquidity."
+      },
+      {
+        label: "C",
+        text: "Never invest in machinery under any condition.",
+        feedback: "Productive capital assets drive long-term business growth. The discipline is pacing purchases with cash buffers."
+      }
     ],
-    reward: { cash: -10000, profit: 12000 },
+    reward: { cash: -15000, profit: 5000 },
     renovation: "Install new machine"
   },
   {
-    title: "Should We Borrow?",
+    title: "Financing Growth with Debt",
     level: 8,
-    story: "The café has a chance to open a second location. A lender offers ₹1 lakh, but the interest burden is significant.",
-    question: "What should determine the decision?",
+    stage: 3,
+    conceptTag: "Solvency & Leverage",
+    story: "To open a second café counter, a bank approves a ₹20,000 equipment credit line, depositing the cash into our account today.",
+    question: "How does receiving this loan affect our balance sheet today?",
     options: [
-      { label: "A", text: "Whether the projected return can comfortably cover financing costs and risk.", correct: true, feedback: "Right. Debt can accelerate growth, but only when expected economics and cash flows support the obligation." },
-      { label: "B", text: "Take the maximum amount because more cash is always better.", feedback: "Borrowed cash isn't free cash. It creates repayment and interest obligations." },
-      { label: "C", text: "Never borrow under any circumstances.", feedback: "Debt isn't automatically bad. The relevant question is whether the financing is sustainable for the business." }
+      {
+        label: "A",
+        text: "Cash rises (+₹20,000) and Accounts Payable/Debt rises (+₹20,000). Profit is unaffected.",
+        correct: true,
+        feedback: "Precise accounting! Borrowed cash gives liquidity, but creates an equal repayment liability. Debt is not revenue—it does not create profit!"
+      },
+      {
+        label: "B",
+        text: "Net Profit rises (+₹20,000) because money arrived in our bank account.",
+        feedback: "Crucial rule: Borrowed money must be repaid with interest. Mistaking borrowed capital for profit is a fatal financial blunder."
+      },
+      {
+        label: "C",
+        text: "Cash is unchanged until we buy equipment.",
+        feedback: "The loan proceeds are in your account right now, expanding both your cash asset and your liabilities."
+      }
     ],
-    reward: { debt: 15000, cash: 12000, profit: 8000 },
+    reward: { cash: 20000, payables: 20000 },
     renovation: "Unlock second location"
   },
   {
-    title: "Break-Even",
+    title: "Unit Contribution & Break-Even",
     level: 9,
-    story: "Our fixed monthly costs are ₹60,000. Each coffee contributes ₹100 after variable costs.",
-    question: "How many coffees do we need to sell to break even?",
+    stage: 3,
+    conceptTag: "Break-Even Economics",
+    story: "Fixed monthly café overhead is ₹30,000. Each artisanal latte sells for ₹200 with ₹80 in ingredient costs (giving a ₹120 contribution margin).",
+    question: "How many lattes must we sell each month to break even on our fixed costs?",
     options: [
-      { label: "A", text: "300 coffees", feedback: "Not enough. At ₹100 contribution each, 300 coffees cover only ₹30,000." },
-      { label: "B", text: "600 coffees", correct: true, feedback: "Correct. Break-even volume = fixed costs ÷ contribution per unit = ₹60,000 ÷ ₹100." },
-      { label: "C", text: "1,000 coffees", feedback: "That would exceed break-even. It isn't the break-even point." }
+      {
+        label: "A",
+        text: "250 cups (₹30,000 fixed costs ÷ ₹120 contribution margin per cup).",
+        correct: true,
+        feedback: "Exact math! Break-even volume = Fixed Costs ÷ Unit Contribution. After 250 cups cover the rent, every extra cup contributes ₹120 directly to net profit!"
+      },
+      {
+        label: "B",
+        text: "150 cups.",
+        feedback: "150 cups × ₹120 = ₹18,000, leaving you ₹12,000 short of covering the ₹30,000 overhead."
+      },
+      {
+        label: "C",
+        text: "500 cups.",
+        feedback: "500 cups produces ₹60,000 in contribution—twice your required break-even volume."
+      }
     ],
-    reward: { cash: 10000, profit: 10000 },
+    reward: { cash: 12000, profit: 12000 },
     renovation: "Add delivery counter"
   },
+
+  // --- STAGE 4 & CAPSTONE: SAVE THE BUSINESS (Puzzle 10) ---
   {
-    title: "Save the Business",
+    title: "The Turnaround Audit",
     level: 10,
-    story: "Final audit: sales are growing, but cash is falling, inventory is high, and debt repayments are approaching.",
-    question: "What diagnosis should guide our next move?",
+    stage: 4,
+    conceptTag: "Working Capital Health",
+    story: "Quarterly Audit: Sharma's Café is generating positive unit margins, converting receivables smoothly, and servicing liabilities comfortably.",
+    question: "What core financial principle has successfully turned Sharma's Café around?",
     options: [
-      { label: "A", text: "Growth is enough; keep spending aggressively.", feedback: "Growth without liquidity can create serious pressure. The balance sheet and cash cycle matter." },
-      { label: "B", text: "Protect liquidity first, accelerate collections, control inventory and match expansion to cash generation.", correct: true, feedback: "You found the core lesson: a healthy business needs profitable operations AND enough liquidity to keep its promises." },
-      { label: "C", text: "Borrow more before looking at the numbers.", feedback: "More debt can postpone a problem while increasing future obligations. Diagnose first." }
+      {
+        label: "A",
+        text: "Sustainable businesses require both profitable unit economics AND disciplined working capital liquidity.",
+        correct: true,
+        feedback: "You've earned your Master of Business insight! Revenue and profit measure value created, but cash flow and working capital keep the doors open. Sharma's Café is fully saved!"
+      },
+      {
+        label: "B",
+        text: "As long as top-line sales grow, cash flow and debt management take care of themselves.",
+        feedback: "The classic trap! Uncontrolled growth without working capital discipline is the leading cause of sudden insolvency."
+      },
+      {
+        label: "C",
+        text: "Accounting is just numbers for tax filings, not managing a business.",
+        feedback: "Financial statements are the operational dashboard of any business, from a corner coffee shop to a public multinational."
+      }
     ],
-    reward: { cash: 25000, debt: -10000, profit: 15000 },
+    reward: { cash: 15000, payables: -10000, profit: 10000 },
     renovation: "Save the business"
   }
 ];
 
-function money(value: number) {
-  return `₹${Math.round(value).toLocaleString("en-IN")}`;
+function formatINR(val: number): string {
+  const isNeg = val < 0;
+  const abs = Math.abs(Math.round(val));
+  return `${isNeg ? "-" : ""}₹${abs.toLocaleString("en-IN")}`;
 }
 
+const DEFAULT_METRICS: BusinessMetrics = {
+  cash: 40000,
+  inventory: 18000,
+  receivables: 0,
+  payables: 0,
+  profit: 0,
+  stars: 0,
+};
+
 export default function Home() {
-  const [metrics, setMetrics] = useState<Metrics>({
-    cash: 57000, inventory: 15000, debt: 60000, profit: 117000, stars: 10
-  });
-
-  const [completed, setCompleted] = useState<string[]>([
-    "Repair tables", "Repair espresso machine", "Restock counter", "Open patio"
-  ]);
-
+  const [metrics, setMetrics] = useState<BusinessMetrics>(DEFAULT_METRICS);
+  const [completed, setCompleted] = useState<string[]>([]);
   const [decorChoices, setDecorChoices] = useState<Record<string, DecorChoice>>({});
+  const [recentDelta, setRecentDelta] = useState<Partial<Record<keyof BusinessMetrics, number>> | null>(null);
+
+  // Modals state
   const [current, setCurrent] = useState<Puzzle | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [showDecorSelector, setShowDecorSelector] = useState<string | null>(null);
   const [showJournal, setShowJournal] = useState<boolean>(false);
+  const [showProgressionMap, setShowProgressionMap] = useState<boolean>(false);
+  const [showMarketTimeMachine, setShowMarketTimeMachine] = useState<boolean>(false);
+  const [showOnboarding, setShowOnboarding] = useState<boolean>(false);
+
+  // FX & Audio
   const [confettiActive, setConfettiActive] = useState<boolean>(false);
   const [muted, setMuted] = useState<boolean>(false);
 
-  // Load saved progress from localStorage on mount
+  // Load saved progress on mount
   useEffect(() => {
     try {
-      const savedMetrics = localStorage.getItem("cash_crumbs_metrics");
-      const savedCompleted = localStorage.getItem("cash_crumbs_completed");
-      const savedDecor = localStorage.getItem("cash_crumbs_decor");
-      if (savedMetrics) setMetrics(JSON.parse(savedMetrics));
+      const savedMetrics = localStorage.getItem("cash_crumbs_metrics_v2");
+      const savedCompleted = localStorage.getItem("cash_crumbs_completed_v2");
+      const savedDecor = localStorage.getItem("cash_crumbs_decor_v2");
+      const onboardingSeen = localStorage.getItem("cash_crumbs_onboarding_v2");
+
+      if (savedMetrics) {
+        const parsed = JSON.parse(savedMetrics);
+        setMetrics({
+          cash: typeof parsed.cash === "number" ? parsed.cash : DEFAULT_METRICS.cash,
+          inventory: typeof parsed.inventory === "number" ? parsed.inventory : DEFAULT_METRICS.inventory,
+          receivables: typeof parsed.receivables === "number" ? parsed.receivables : DEFAULT_METRICS.receivables,
+          payables: typeof parsed.payables === "number" ? parsed.payables : (typeof parsed.debt === "number" ? parsed.debt : DEFAULT_METRICS.payables),
+          profit: typeof parsed.profit === "number" ? parsed.profit : DEFAULT_METRICS.profit,
+          stars: typeof parsed.stars === "number" ? parsed.stars : DEFAULT_METRICS.stars,
+        });
+      }
       if (savedCompleted) setCompleted(JSON.parse(savedCompleted));
       if (savedDecor) setDecorChoices(JSON.parse(savedDecor));
       setMuted(sounds.isMuted());
+
+      // Show onboarding if never seen or brand new player
+      if (!onboardingSeen) {
+        setShowOnboarding(true);
+      }
     } catch {
-      // fallback to default state if localStorage disabled
+      // Fallback
     }
   }, []);
 
-  // Save state updates
+  // Save updates to localStorage
   useEffect(() => {
     try {
-      localStorage.setItem("cash_crumbs_metrics", JSON.stringify(metrics));
-      localStorage.setItem("cash_crumbs_completed", JSON.stringify(completed));
-      localStorage.setItem("cash_crumbs_decor", JSON.stringify(decorChoices));
+      localStorage.setItem("cash_crumbs_metrics_v2", JSON.stringify(metrics));
+      localStorage.setItem("cash_crumbs_completed_v2", JSON.stringify(completed));
+      localStorage.setItem("cash_crumbs_decor_v2", JSON.stringify(decorChoices));
     } catch {
       // ignore
     }
   }, [metrics, completed, decorChoices]);
 
-  const nextPuzzle = puzzles.find((p) => !completed.includes(p.renovation)) ?? puzzles[9];
-  const progress = Math.min(100, Math.round((completed.length / 10) * 100));
+  const nextPuzzle = PUZZLES.find((p) => !completed.includes(p.renovation)) ?? PUZZLES[PUZZLES.length - 1];
+  const progressPct = Math.min(100, Math.round((completed.length / PUZZLES.length) * 100));
 
   function openPuzzle(puzzle = nextPuzzle) {
     sounds.playPop();
@@ -218,10 +403,21 @@ export default function Home() {
   }
 
   function openPuzzleByRenovationName(name: string) {
-    const puzzle = puzzles.find((p) => p.renovation === name);
+    const puzzle = PUZZLES.find((p) => p.renovation === name);
     if (puzzle) {
       openPuzzle(puzzle);
     }
+  }
+
+  function handleStartFirstDay() {
+    setShowOnboarding(false);
+    try {
+      localStorage.setItem("cash_crumbs_onboarding_v2", "true");
+    } catch {
+      // ignore
+    }
+    // Launch directly into Level 1
+    openPuzzle(PUZZLES[0]);
   }
 
   function choose(option: Puzzle["options"][number]) {
@@ -232,16 +428,20 @@ export default function Home() {
       sounds.playStarChime();
       sounds.playCoinSound();
 
-      setMetrics((m) => ({
-        cash: Math.max(0, m.cash + (current.reward.cash ?? 0)),
-        inventory: Math.max(0, m.inventory + (current.reward.inventory ?? 0)),
-        debt: Math.max(0, m.debt + (current.reward.debt ?? 0)),
-        profit: m.profit + (current.reward.profit ?? 0),
-        stars: m.stars + 1,
-      }));
+      const alreadyCompleted = completed.includes(current.renovation);
+      if (!alreadyCompleted) {
+        const delta = current.reward;
+        setRecentDelta(delta);
 
-      const isFirstTime = !completed.includes(current.renovation);
-      if (isFirstTime) {
+        setMetrics((m) => ({
+          cash: Math.max(0, m.cash + (delta.cash ?? 0)),
+          inventory: Math.max(0, m.inventory + (delta.inventory ?? 0)),
+          receivables: Math.max(0, m.receivables + (delta.receivables ?? 0)),
+          payables: Math.max(0, m.payables + (delta.payables ?? 0)),
+          profit: m.profit + (delta.profit ?? 0),
+          stars: m.stars + 1,
+        }));
+
         setCompleted((items) => [...items, current.renovation]);
       }
     } else {
@@ -265,20 +465,22 @@ export default function Home() {
     setShowDecorSelector(null);
   }
 
-  function reset() {
+  function resetGame() {
     sounds.playPop();
-    setMetrics({ cash: 57000, inventory: 15000, debt: 60000, profit: 117000, stars: 10 });
-    setCompleted(["Repair tables", "Repair espresso machine", "Restock counter", "Open patio"]);
+    setMetrics(DEFAULT_METRICS);
+    setCompleted([]);
     setDecorChoices({});
+    setRecentDelta(null);
     setCurrent(null);
     setFeedback(null);
     setSelected(null);
     setShowDecorSelector(null);
     setShowJournal(false);
     try {
-      localStorage.removeItem("cash_crumbs_metrics");
-      localStorage.removeItem("cash_crumbs_completed");
-      localStorage.removeItem("cash_crumbs_decor");
+      localStorage.removeItem("cash_crumbs_metrics_v2");
+      localStorage.removeItem("cash_crumbs_completed_v2");
+      localStorage.removeItem("cash_crumbs_decor_v2");
+      localStorage.removeItem("cash_crumbs_onboarding_v2");
     } catch {
       // ignore
     }
@@ -290,146 +492,175 @@ export default function Home() {
   }
 
   return (
-    <main className="min-h-screen px-3 py-4 md:px-8 md:py-6 max-w-7xl mx-auto flex flex-col justify-between">
+    <main className="min-h-screen px-3 py-3 md:px-6 md:py-5 max-w-7xl mx-auto flex flex-col justify-between">
       {/* Confetti celebration burst */}
       <ConfettiEffect active={confettiActive} onComplete={() => setConfettiActive(false)} />
 
-      {/* TOP GARDENSCAPES HUD HEADER */}
-      <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        {/* Game Logo */}
-        <div className="flex items-center gap-2">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl border-3 border-amber-500 bg-amber-400 text-2xl shadow-lg animate-float">
+      {/* TOP HEADER & POSITIONING */}
+      <header className="mb-3 flex flex-wrap items-center justify-between gap-3 bg-amber-950/70 p-3 md:p-4 rounded-3xl border-2 border-amber-900/80 shadow-xl backdrop-blur-md">
+        {/* Brand & Tagline */}
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => setShowOnboarding(true)}
+            title="View Game Intro & Positioning"
+            className="flex h-12 w-12 items-center justify-center rounded-2xl border-3 border-amber-400 bg-gradient-to-tr from-amber-500 to-yellow-300 text-2xl shadow-lg hover:scale-105 transition-transform"
+          >
             ☕
-          </div>
+          </button>
           <div>
-            <h1 className="font-heading text-xl md:text-2xl font-black text-amber-100 tracking-tight drop-shadow-md">
-              CASH <span className="text-amber-400">&amp;</span> CRUMBS
-            </h1>
-            <p className="text-[11px] font-bold text-amber-300/80 uppercase tracking-widest">
-              Sharma&apos;s Café Adventure
+            <div className="flex items-center gap-2">
+              <h1 className="font-heading text-xl md:text-2xl font-black text-amber-100 tracking-tight">
+                CASH <span className="text-amber-400">&amp;</span> CRUMBS
+              </h1>
+              <span className="hidden sm:inline-block rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider">
+                Financial Simulation
+              </span>
+            </div>
+            <p className="text-[11px] md:text-xs text-amber-200/90 font-medium">
+              Restore a company. Master its finances. Understand the stock market.
             </p>
           </div>
         </div>
 
-        {/* Top Resource Pills Bar */}
-        <div className="flex flex-wrap items-center gap-2 text-xs md:text-sm font-bold">
-          
-          {/* Insight Stars Pill */}
+        {/* Action Controls & HUD */}
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Stars Count Pill */}
           <div className="hud-pill flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-amber-950 font-heading">
             <span className="text-lg animate-star-burst">⭐</span>
-            <span>Stars: <strong className="text-amber-700">{metrics.stars}</strong></span>
+            <span>Stars: <strong className="text-amber-800">{metrics.stars}</strong></span>
           </div>
 
-          {/* Cash Balance Pill */}
-          <div className="hud-pill flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-amber-950">
-            <span className="text-base">🪙</span>
-            <span>Cash: <strong className="text-emerald-700">{money(metrics.cash)}</strong></span>
+          {/* Day / Level Indicator */}
+          <div className="rounded-full border-2 border-amber-500 bg-amber-400 px-3.5 py-1.5 font-heading font-black text-amber-950 shadow text-xs">
+            Day {Math.min(10, completed.length + 1)}/10
           </div>
 
-          {/* Inventory Pill */}
-          <div className="hud-pill flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-amber-950 hidden sm:flex">
-            <span className="text-base">📦</span>
-            <span>Inv: <strong className="text-amber-800">{money(metrics.inventory)}</strong></span>
-          </div>
+          {/* Learning Roadmap Button */}
+          <button
+            onClick={() => {
+              sounds.playPop();
+              setShowProgressionMap(true);
+            }}
+            className="btn-gs-blue px-3 py-1.5 rounded-xl font-heading font-bold text-xs flex items-center gap-1.5"
+            title="View 5-Stage Learning Roadmap"
+          >
+            <span>🗺️</span>
+            <span className="hidden sm:inline">Roadmap</span>
+          </button>
 
-          {/* Debt Pill */}
-          <div className="hud-pill flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-amber-950 hidden md:flex">
-            <span className="text-base">💳</span>
-            <span>Debt: <strong className={metrics.debt > 70000 ? "text-red-700" : "text-amber-800"}>{money(metrics.debt)}</strong></span>
-          </div>
+          {/* Time Machine Quick Access Button */}
+          <button
+            onClick={() => {
+              sounds.playPop();
+              setShowMarketTimeMachine(true);
+            }}
+            className="btn-gs-gold px-3 py-1.5 rounded-xl font-heading font-black text-xs flex items-center gap-1.5 text-amber-950"
+            title="Explore Historical Dot-Com Bubble (1997-2002)"
+          >
+            <span>🕰️</span>
+            <span className="hidden md:inline">Time Machine</span>
+          </button>
 
-          {/* Profit Pill */}
-          <div className="hud-pill flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-amber-950 hidden lg:flex">
-            <span className="text-base">📈</span>
-            <span>Profit: <strong className="text-blue-700">{money(metrics.profit)}</strong></span>
-          </div>
-
-          {/* Level Badge */}
-          <div className="rounded-full border-2 border-amber-500 bg-amber-400 px-3.5 py-1.5 font-heading font-black text-amber-950 shadow">
-            Day {Math.min(10, Math.max(1, metrics.stars))}/10
-          </div>
-
-          {/* Sound Toggle */}
+          {/* Audio Mute/Unmute */}
           <button
             onClick={toggleAudio}
             title={muted ? "Unmute Audio" : "Mute Audio"}
-            className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-amber-700 bg-amber-950 text-amber-200 hover:bg-amber-900"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border-2 border-amber-700 bg-amber-950 text-amber-200 hover:bg-amber-900"
           >
             {muted ? "🔇" : "🔊"}
           </button>
         </div>
       </header>
 
-      {/* MAIN CAFÉ INTERACTIVE SCENE & DASHBOARD */}
-      <section className="relative my-2">
+      {/* PERSISTENT COMPANY BOOKS (BALANCE SHEET & WORKING CAPITAL) */}
+      <section className="mb-3">
+        <CompanyBooksPanel
+          metrics={metrics}
+          recentDelta={recentDelta}
+        />
+      </section>
+
+      {/* MAIN CAFÉ INTERACTIVE SCENE */}
+      <section className="relative my-1">
         <CafeScene
           completed={completed}
           decorChoices={decorChoices}
-          progress={progress}
+          progress={progressPct}
           onOpenPuzzleByRenovation={openPuzzleByRenovationName}
         />
       </section>
 
-      {/* BOTTOM ACTION DOCK (Gardenscapes Style) */}
-      <footer className="mt-4 flex items-center justify-between gap-4">
-        
-        {/* Bottom Left: Renovation Notebook Journal Button */}
+      {/* BOTTOM ACTION DOCK (Gardenscapes Game Loop) */}
+      <footer className="mt-3 flex items-center justify-between gap-3 bg-amber-950/70 p-3 rounded-3xl border-2 border-amber-900/80 shadow-xl backdrop-blur-md">
+        {/* Bottom Left: Renovation Journal */}
         <button
           onClick={() => {
             sounds.playPop();
             setShowJournal(true);
           }}
-          className="btn-gs-blue font-heading px-4 py-3 md:px-6 md:py-3.5 text-sm md:text-base font-extrabold rounded-2xl flex items-center gap-2.5 shadow-lg group relative"
+          className="btn-gs-blue font-heading px-4 py-3 md:px-5 md:py-3.5 text-xs md:text-sm font-extrabold rounded-2xl flex items-center gap-2 shadow-lg group relative"
         >
-          <span className="text-2xl group-hover:scale-110 transition-transform">📖</span>
-          <span>RENOVATION JOURNAL</span>
+          <span className="text-xl group-hover:scale-110 transition-transform">📖</span>
+          <span>RENOVATION NOTEBOOK</span>
           {10 - completed.length > 0 && (
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-red-500 font-black text-white text-xs border-2 border-white animate-pulse">
+            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-red-500 font-black text-white text-[10px] border-2 border-white animate-pulse">
               {10 - completed.length}
             </span>
           )}
         </button>
 
-        {/* Center: Reset Demo Link */}
-        <button
-          onClick={reset}
-          className="text-xs font-bold text-amber-200/60 hover:text-amber-100 underline underline-offset-4 hidden sm:block"
-        >
-          Reset Demo
-        </button>
+        {/* Center: Educational Positioning & Reset */}
+        <div className="hidden lg:flex flex-col items-center text-center">
+          <span className="text-[11px] font-bold text-amber-200">
+            Learn finance by running a business — not by memorising definitions.
+          </span>
+          <button
+            onClick={resetGame}
+            className="text-[10px] text-amber-300/60 hover:text-amber-100 underline mt-0.5"
+          >
+            Reset Progress
+          </button>
+        </div>
 
-        {/* Bottom Right: Signature Gardenscapes Big Play Button */}
+        {/* Bottom Right: Gardenscapes Big Play Button */}
         <button
           onClick={() => openPuzzle()}
-          className="btn-gs-green font-heading px-6 py-3.5 md:px-9 md:py-4 text-base md:text-xl font-black uppercase tracking-wider rounded-2xl flex items-center gap-3 shadow-2xl relative overflow-hidden group"
+          className="btn-gs-green font-heading px-6 py-3 md:px-8 md:py-3.5 text-sm md:text-lg font-black uppercase tracking-wider rounded-2xl flex items-center gap-3 shadow-2xl group transition-transform hover:scale-103"
         >
           <div className="flex flex-col items-start leading-none">
             <span className="text-[10px] font-bold text-emerald-100 tracking-widest opacity-90">
-              LEVEL {nextPuzzle.level}
+              LEVEL {nextPuzzle.level} • STAGE {nextPuzzle.stage}
             </span>
             <span className="text-white text-shadow font-black">
-              {completed.length >= 10 ? "SAVED! PLAY AGAIN" : "PLAY PUZZLE"}
+              {completed.length >= PUZZLES.length ? "SAVED! PLAY AGAIN" : "PLAY NEXT DAY"}
             </span>
           </div>
-          <span className="text-2xl md:text-3xl group-hover:scale-125 transition-transform">🧩</span>
+          <span className="text-2xl group-hover:scale-125 transition-transform">🧩</span>
         </button>
       </footer>
 
       {/* MODALS */}
 
-      {/* 1. Puzzle Dilemma Challenge Modal */}
+      {/* 1. First-Entry Onboarding Modal */}
+      {showOnboarding && (
+        <OnboardingModal onStart={handleStartFirstDay} />
+      )}
+
+      {/* 2. Puzzle Dilemma Challenge Modal */}
       {current && (
         <PuzzleModal
           puzzle={current}
           feedback={feedback}
           selected={selected}
+          recentDelta={recentDelta}
+          isAlreadyCompleted={completed.includes(current.renovation)}
           onChoose={choose}
           onClose={() => setCurrent(null)}
           onContinue={handleContinueFromPuzzle}
         />
       )}
 
-      {/* 2. Decor Selector Reward Modal */}
+      {/* 3. Decor Selector Reward Modal */}
       {showDecorSelector && (
         <DecorSelectorModal
           renovationName={showDecorSelector}
@@ -437,21 +668,41 @@ export default function Home() {
         />
       )}
 
-      {/* 3. Task Journal Notebook Modal */}
+      {/* 4. Task Journal Notebook Modal */}
       {showJournal && (
         <TaskJournalModal
           completed={completed}
           decorChoices={decorChoices}
-          puzzles={puzzles}
+          puzzles={PUZZLES}
           stars={metrics.stars}
           onClose={() => setShowJournal(false)}
-          onStartPuzzle={(puzzle) => {
+          onStartPuzzle={(puzzleInfo) => {
             setShowJournal(false);
-            openPuzzle(puzzles.find((p) => p.renovation === puzzle.renovation));
+            const found = PUZZLES.find((p) => p.renovation === puzzleInfo.renovation);
+            if (found) openPuzzle(found);
           }}
         />
       )}
 
+      {/* 5. 5-Stage Progression Roadmap Modal */}
+      {showProgressionMap && (
+        <ProgressionMapModal
+          currentLevel={nextPuzzle.level}
+          completedCount={completed.length}
+          onClose={() => setShowProgressionMap(false)}
+          onOpenMarketTimeMachine={() => {
+            setShowProgressionMap(false);
+            setShowMarketTimeMachine(true);
+          }}
+        />
+      )}
+
+      {/* 6. Dot-Com Bubble Market Time Machine Simulation Modal */}
+      {showMarketTimeMachine && (
+        <MarketTimeMachineModal
+          onClose={() => setShowMarketTimeMachine(false)}
+        />
+      )}
     </main>
   );
 }
@@ -460,6 +711,8 @@ function PuzzleModal({
   puzzle,
   feedback,
   selected,
+  recentDelta,
+  isAlreadyCompleted,
   onChoose,
   onClose,
   onContinue,
@@ -467,6 +720,8 @@ function PuzzleModal({
   puzzle: Puzzle;
   feedback: string | null;
   selected: string | null;
+  recentDelta: Partial<Record<keyof BusinessMetrics, number>> | null;
+  isAlreadyCompleted: boolean;
   onChoose: (option: Puzzle["options"][number]) => void;
   onClose: () => void;
   onContinue: () => void;
@@ -482,22 +737,22 @@ function PuzzleModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 md:p-4 backdrop-blur-md"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="wood-panel animate-modal-pop max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl p-5 md:p-8 text-amber-50 shadow-2xl relative border-4 border-amber-900">
+      <div className="wood-panel animate-modal-pop max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl p-5 md:p-7 text-amber-50 shadow-2xl relative border-4 border-amber-900">
         
         {/* Header */}
-        <div className="flex items-start justify-between border-b-2 border-amber-900/80 pb-4 mb-4">
+        <div className="flex items-start justify-between border-b-2 border-amber-900/80 pb-3 mb-4">
           <div>
-            <div className="mb-1 inline-flex items-center gap-2 rounded-full border border-amber-500/50 bg-amber-950 px-3 py-1 text-xs font-bold uppercase tracking-wider text-amber-300">
-              <span>Level {puzzle.level}</span>
+            <div className="mb-1.5 inline-flex items-center gap-2 rounded-full border border-amber-500/50 bg-amber-950 px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider text-amber-300">
+              <span>Day {puzzle.level}</span>
               <span>•</span>
-              <span>Financial Dilemma</span>
+              <span>Stage {puzzle.stage}: {puzzle.conceptTag}</span>
             </div>
-            <h2 className="font-heading text-2xl md:text-3xl font-black text-amber-100 tracking-tight">
+            <h2 className="font-heading text-xl md:text-2xl font-black text-amber-100 tracking-tight">
               {puzzle.title}
             </h2>
           </div>
@@ -506,29 +761,29 @@ function PuzzleModal({
               sounds.playPop();
               onClose();
             }}
-            className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-amber-800 bg-amber-950 text-xl text-amber-200 hover:bg-amber-900 hover:text-white"
+            className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-amber-800 bg-amber-950 text-lg text-amber-200 hover:bg-amber-900 hover:text-white"
           >
             ✕
           </button>
         </div>
 
-        <div className="space-y-5">
+        <div className="space-y-4">
           {/* Mr. Sharma Story Speech Bubble */}
           <MrSharmaAvatar
             expression={sharmaExpression}
-            size={85}
+            size={80}
             speechBubble={puzzle.story}
             subtitle="Café Owner"
           />
 
           {/* Question Box */}
           <div className="rounded-2xl border-2 border-amber-800 bg-amber-950/70 p-4">
-            <div className="font-heading text-base md:text-lg font-extrabold text-amber-100 mb-3">
+            <div className="font-heading text-sm md:text-base font-extrabold text-amber-100 mb-3">
               ❓ {puzzle.question}
             </div>
 
-            {/* Options */}
-            <div className="space-y-3">
+            {/* Answer Options */}
+            <div className="space-y-2.5">
               {puzzle.options.map((option) => {
                 const isSelected = selected === option.label;
                 const isCorrect = Boolean(option.correct);
@@ -548,12 +803,12 @@ function PuzzleModal({
                   <button
                     key={option.label}
                     onClick={() => onChoose(option)}
-                    className={`group w-full rounded-2xl border-3 p-4 text-left font-semibold transition-all flex items-center gap-3.5 ${buttonClass}`}
+                    className={`group w-full rounded-2xl border-3 p-3.5 text-left font-semibold transition-all flex items-start gap-3 ${buttonClass}`}
                   >
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-900 border border-amber-600 font-heading font-black text-amber-100 text-sm shadow">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-900 border border-amber-600 font-heading font-black text-amber-100 text-xs shadow mt-0.5">
                       {option.label}
                     </span>
-                    <span className="text-sm md:text-base leading-snug">
+                    <span className="text-xs md:text-sm leading-snug">
                       {option.text}
                     </span>
                   </button>
@@ -562,7 +817,7 @@ function PuzzleModal({
             </div>
           </div>
 
-          {/* Feedback & Insight Banner */}
+          {/* Immediate Educational Feedback Banner */}
           {feedback && (
             <div
               className={`rounded-2xl border-3 p-4 animate-modal-pop ${
@@ -571,31 +826,38 @@ function PuzzleModal({
                   : "border-red-700 bg-red-950/90 text-red-100"
               }`}
             >
-              <div className="font-heading font-extrabold text-base md:text-lg mb-1 flex items-center gap-2">
+              <div className="font-heading font-extrabold text-sm md:text-base mb-1 flex items-center gap-2">
                 <span>{success ? "⭐ INSIGHT EARNED!" : "🤔 MR. SHARMA ADVISES:"}</span>
               </div>
-              <p className="text-sm leading-relaxed">{feedback}</p>
+              <p className="text-xs md:text-sm leading-relaxed">{feedback}</p>
 
               {success && (
-                <div className="mt-3 font-heading font-black text-xs uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
-                  <span>+1 INSIGHT STAR</span>
-                  <span>•</span>
-                  <span>{puzzle.renovation} READY TO DECORATE!</span>
+                <div className="mt-3 pt-3 border-t border-emerald-800/80 flex flex-wrap items-center justify-between gap-2 text-xs font-heading font-black uppercase tracking-wider text-emerald-300">
+                  <div className="flex items-center gap-1.5">
+                    <span>+1 INSIGHT STAR</span>
+                    <span>•</span>
+                    <span>{puzzle.renovation} READY TO DECORATE!</span>
+                  </div>
+                  {isAlreadyCompleted && (
+                    <span className="text-[10px] text-amber-300 font-bold lowercase italic">
+                      (Completed previously)
+                    </span>
+                  )}
                 </div>
               )}
             </div>
           )}
 
           {/* Footer Controls */}
-          <div className="flex items-center justify-between border-t border-amber-900/80 pt-4">
-            <span className="text-xs text-amber-300/70 font-semibold">
-              3-minute financial puzzle • Make the right choice for Sharma&apos;s Café
+          <div className="flex items-center justify-between border-t border-amber-900/80 pt-3">
+            <span className="text-[11px] text-amber-300/70 font-semibold hidden sm:inline">
+              Learn finance by running a business — not by memorising definitions.
             </span>
 
             {feedback && success ? (
               <button
                 onClick={onContinue}
-                className="btn-gs-green font-heading px-6 py-3 text-base font-extrabold uppercase tracking-wider rounded-xl flex items-center gap-2 shadow-lg"
+                className="btn-gs-green font-heading px-5 py-2.5 text-sm md:text-base font-extrabold uppercase tracking-wider rounded-xl flex items-center gap-2 shadow-lg ml-auto"
               >
                 <span>CHOOSE DECORATION</span>
                 <span>✨</span>
@@ -603,7 +865,7 @@ function PuzzleModal({
             ) : (
               <button
                 onClick={onClose}
-                className="btn-gs-blue font-heading px-5 py-2.5 text-sm font-bold rounded-xl"
+                className="btn-gs-blue font-heading px-4 py-2 text-xs md:text-sm font-bold rounded-xl ml-auto"
               >
                 CLOSE
               </button>
