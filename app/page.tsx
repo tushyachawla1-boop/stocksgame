@@ -25,300 +25,300 @@ type Puzzle = {
 };
 
 const PUZZLES: Puzzle[] = [
-  // --- LEVEL 1: DAY 1 - ZERO FRICTION INTRODUCTORY ASSET SWAP ---
+  // --- LEVEL 1: DAY 1 - STOCKING THE PANTRY ---
   {
     title: "Stocking the Pantry",
     level: 1,
     stage: 1,
-    conceptTag: "Cash to Inventory (Asset Swap)",
-    story: "Welcome to Sharma's Café! The shop has been closed for months and our coffee shelves are completely bare. We have ₹40,000 cash in our bank. To open the doors, we buy our first bulk bag of fresh coffee beans for ₹5,000 and pay cash right away at delivery.",
-    question: "What happens to our money and café stock today?",
+    conceptTag: "Cash Cushion vs. Stock",
+    story: "Welcome to Sharma's Café! We have ₹40,000 cash in the bank and empty coffee shelves. Our roaster offers three starter packages to kick off our opening week:",
+    question: "Which starter bean order is the safest move for Day 1?",
     options: [
       {
         label: "A",
-        text: "Cash drops by ₹5,000, and our Inventory increases by ₹5,000 in fresh coffee beans.",
+        text: "Buy 1 bulk bag for ₹5,000 cash — preserve ₹35,000 liquid cushion while testing customer tastes.",
         correct: true,
-        feedback: "Spot on! You simply traded one asset (cash) for another asset (coffee beans). Your total business wealth hasn't dropped—it just took the form of fresh ingredients so you can start brewing!"
+        feedback: "Genius! In a new café, keeping cash cushion while testing demand is much safer than over-buying. You swapped ₹5,000 cash for ₹5,000 inventory—your total wealth is completely safe!"
       },
       {
         label: "B",
-        text: "We lost ₹5,000 and got nothing valuable in return.",
-        feedback: "Not at all! You received valuable coffee beans that will soon be sold to customers for a profit. That stock is a valuable resource called Inventory."
+        text: "Buy 4 bulk bags for ₹18,000 cash — grab an upfront ₹2,000 discount before bean prices rise.",
+        feedback: "Tempting discount, but risky! Tying up nearly half your cash before knowing customer taste leaves you vulnerable if unexpected repairs arise."
       },
       {
         label: "C",
-        text: "Our cash in bank increased to ₹45,000.",
-        feedback: "Paying money decreases your bank cash, not increases it."
+        text: "Buy 8 bulk bags for ₹35,000 cash — pack all shelves completely to impress walk-in customers.",
+        feedback: "Dangerous trap! You'd have only ₹5,000 cash left in the bank to pay rent or staff. A full shelf cannot pay tomorrow's electricity bills."
       }
     ],
     reward: { cash: -5000, inventory: 5000 },
     renovation: "Repair tables"
   },
 
-  // --- LEVEL 2: FIRST CASH SALES & PROFIT ---
+  // --- LEVEL 2: DAY 2 - PRICING FOR PROFIT ---
   {
-    title: "Morning Rush & First Profits",
+    title: "Pricing the Signature Cappuccino",
     level: 2,
     stage: 1,
-    conceptTag: "Revenue, Costs & Net Profit",
-    story: "Morning rush! Eager customers line up outside. We brew and sell ₹8,000 worth of delicious cappuccinos. The beans and milk used cost us ₹3,000 from our inventory. Customers pay cash and UPI on the spot.",
-    question: "How do our cash, inventory, and profit change today?",
+    conceptTag: "Price & Profit Margin",
+    story: "Opening rush! Customers are lining up. Each cappuccino uses ₹30 worth of roasted beans and milk from inventory. How should we price each cup?",
+    question: "Which pricing choice gives us the strongest profit to pay rent and wages?",
     options: [
       {
         label: "A",
-        text: "Cash rises (+₹8,000), Inventory drops (-₹3,000), and we earned ₹5,000 in Net Profit!",
-        correct: true,
-        feedback: "Brilliant! Revenue (₹8,000) minus Cost of Goods Sold (₹3,000) = ₹5,000 Net Profit! Cash flows straight into your bank, and the used beans leave your shelves."
+        text: "Price at ₹40 per cup (₹10 profit) to undercut every café on the street and maximize volume.",
+        feedback: "The race to the bottom! At only ₹10 profit per cup, you would need to brew 1,200 cups just to cover basic monthly shop rent."
       },
       {
         label: "B",
-        text: "Net Profit is ₹8,000 because customers paid us ₹8,000 in cash.",
-        feedback: "Almost! That ₹8,000 is Revenue (top-line sales). You must subtract the ₹3,000 of beans you consumed to calculate actual Net Profit."
+        text: "Price at ₹120 per cup (₹90 profit) to build a healthy margin for daily expenses and café upgrades.",
+        correct: true,
+        feedback: "Spot on! An ₹90 contribution margin per cup gives you the cash flow to pay rent, reward your staff, and reinvest into upgrading your café!"
       },
       {
         label: "C",
-        text: "Our cash didn't change because we only sold coffee.",
-        feedback: "Since customers paid cash and UPI on the spot, ₹8,000 of actual liquid money entered the bank account."
+        text: "Price at ₹280 per cup (₹250 profit) to position Sharma's Café as an exclusive luxury lounge.",
+        feedback: "Too steep! While ₹250 profit sounds appealing, exorbitant prices scare away regular neighborhood commuters."
       }
     ],
-    reward: { cash: 8000, inventory: -3000, profit: 5000 },
+    reward: { cash: 12000, inventory: -3000, profit: 9000 },
     renovation: "Repair espresso machine"
   },
 
-  // --- LEVEL 3: INTRODUCING SUPPLIER CREDIT (ACCOUNTS PAYABLE) ---
+  // --- LEVEL 3: DAY 3 - SUPPLIER TERMS & DISCOUNTS ---
   {
-    title: "Buying on Supplier Credit",
+    title: "The Dairy Supplier Invoice",
     level: 3,
     stage: 1,
-    conceptTag: "Supplier Credit & Payables",
-    story: "Demand is surging! A dairy distributor delivers ₹10,000 of milk and bakery stock. Instead of asking for cash today, the distributor invoices us with 'Payment due in 30 days.' We paid zero cash at delivery.",
-    question: "How does receiving this stock on supplier credit affect our books today?",
+    conceptTag: "Early Payment Discount",
+    story: "Our dairy distributor delivers ₹10,000 of fresh milk and butter. We have ₹47,000 in bank cash. The distributor offers three invoice settlement choices:",
+    question: "Which payment choice makes the most financial sense today?",
     options: [
       {
         label: "A",
-        text: "Inventory rises (+₹10,000), Accounts Payable rises (+₹10,000), and Cash remains unchanged.",
+        text: "Pay ₹9,500 cash today to secure a ₹500 instant cash discount and carry zero debt.",
         correct: true,
-        feedback: "Exact! You gained ₹10,000 of valuable inventory, but created a promise to pay later (Accounts Payable liability). No cash left the bank today!"
+        feedback: "Smart cash management! With plenty of cash buffer (₹47,000), taking the ₹500 discount is guaranteed savings. You earn ₹500 profit and owe nothing!"
       },
       {
         label: "B",
-        text: "Cash drops by ₹10,000 immediately.",
-        feedback: "Remember, the supplier gave us credit terms! You haven't handed over any cash yet."
+        text: "Pay ₹10,000 in 30 days so we can keep all ₹47,000 cash sitting in our account this month.",
+        feedback: "Delaying is only helpful if cash is tight. When you have a solid ₹47,000 surplus, passing up a guaranteed ₹500 discount wastes free money."
       },
       {
         label: "C",
-        text: "Net profit decreases immediately by ₹10,000 as an expense.",
-        feedback: "Buying stock swaps a liability for an asset. It only becomes an expense when the milk and pastries are sold."
+        text: "Split the payment: pay ₹5,000 today and ₹5,000 in 30 days to partially delay cash outflow.",
+        feedback: "Splitting loses the entire ₹500 discount without providing any real cash advantage when your bank balance is already healthy."
       }
     ],
-    reward: { inventory: 10000, payables: 10000 },
+    reward: { cash: -9500, inventory: 10000, profit: 500 },
     renovation: "Restock counter"
   },
 
-  // --- LEVEL 4: CORPORATE SALE ON CREDIT (ACCOUNTS RECEIVABLE) ---
+  // --- LEVEL 4: DAY 4 - THE CORPORATE CATERING DEAL ---
   {
-    title: "The Corporate Credit Order",
+    title: "The Tech Park Catering Deal",
     level: 4,
     stage: 1,
-    conceptTag: "Revenue vs. Cash (Receivables)",
-    story: "A nearby tech office orders ₹15,000 of catering for their hackathon (using ₹6,000 of our inventory). Their finance department will wire the ₹15,000 payment next month ('Accounts Receivable').",
-    question: "How should this credit sale be recognized on our books today?",
+    conceptTag: "Cash Sales vs. Invoicing",
+    story: "A software studio next door orders ₹15,000 of coffee & pastries for their team. The ingredients cost us ₹6,000. They can only pay via official 30-day corporate bank transfer.",
+    question: "How should Sharma's Café handle this corporate proposal?",
     options: [
       {
         label: "A",
-        text: "Accounts Receivable rises (+₹15,000), Inventory drops (-₹6,000), Net Profit rises (+₹9,000), and Cash is unchanged.",
-        correct: true,
-        feedback: "Spot on! Under accrual accounting, you delivered the order and earned ₹9,000 profit (₹15,000 sale - ₹6,000 cost). But cash sits in Accounts Receivable until the wire arrives!"
+        text: "Decline the order — only accept counter orders that pay cash or UPI immediately upon pickup.",
+        feedback: "Too rigid! B2B corporate catering is the most lucrative revenue stream in the neighborhood. Turning them away hands high-margin repeat business to competitors."
       },
       {
         label: "B",
-        text: "Cash in bank increases by ₹15,000 right now.",
-        feedback: "A promise to pay is not cash in the bank. You cannot spend accounts receivable until the client actually wires the money."
+        text: "Demand a 50% cash advance of ₹7,500 upfront and cancel the catering if they insist on standard billing.",
+        feedback: "Corporate accounting departments rarely issue informal cash advances. Demanding this will cause them to switch to a competitor who understands corporate invoicing."
       },
       {
         label: "C",
-        text: "We cannot record any profit until the cash arrives next month.",
-        feedback: "Accounting recognizes revenue and profit when goods are delivered, creating an Accounts Receivable asset."
+        text: "Fulfill the ₹15,000 order — record ₹9,000 profit today and track the ₹15,000 as Accounts Receivable.",
+        correct: true,
+        feedback: "Masterful business move! You earn ₹9,000 profit by delivering great service. The ₹15,000 isn't bank cash yet, but it's a legally binding asset (Receivable) coming in 30 days!"
       }
     ],
     reward: { receivables: 15000, inventory: -6000, profit: 9000 },
     renovation: "Open patio"
   },
 
-  // --- LEVEL 5: SETTLING THE SUPPLIER BILL (CLEARING LIABILITIES) ---
+  // --- LEVEL 5: DAY 5 - PERISHABLE INVENTORY TRAP ---
   {
-    title: "Settling the Supplier Bill",
+    title: "Expiring Strawberry Pastries",
     level: 5,
     stage: 1,
-    conceptTag: "Settling Liabilities (No Double Count)",
-    story: "Day 30 arrives! The dairy distributor's ₹10,000 invoice from Day 3 is due today. We transfer ₹10,000 from our bank to settle the bill in full.",
-    question: "How does paying this supplier invoice affect our balance sheet and profit?",
+    conceptTag: "Perishable Stock & Clearance",
+    story: "We have ₹6,000 worth of artisanal strawberry tarts in the showcase that expire in 48 hours. Foot traffic has slowed due to afternoon rain.",
+    question: "What is the best way to recover our invested money?",
     options: [
       {
         label: "A",
-        text: "Cash decreases (-₹10,000) and Accounts Payable decreases (-₹10,000). Net profit is NOT deducted again.",
-        correct: true,
-        feedback: "Masterclass! Paying an existing bill settles an already-recorded liability using cash. Deducting profit again would be a double-counting mistake!"
+        text: "Keep full retail price at ₹10,000 and wait, hoping evening dessert shoppers buy them all.",
+        feedback: "Perishable gamble! If they expire unsold in 48 hours, they turn into total waste worth ₹0. Hope is not a sound inventory strategy."
       },
       {
         label: "B",
-        text: "Cash drops by ₹10,000 and profit is reduced by ₹10,000 again today.",
-        feedback: "Double-counting trap! You already recorded the cost when using the supplies. This payment just clears an existing liability."
+        text: "Run a 'Rainy Day Special' at ₹6,000 to recover 100% of our ingredient cost in liquid cash.",
+        correct: true,
+        feedback: "Masterful inventory management! Recovering your ₹6,000 cash before spoilage keeps your working capital liquid and attracts happy customers who will return!"
       },
       {
         label: "C",
-        text: "Inventory drops by ₹10,000.",
-        feedback: "The supplies were already placed on our shelves weeks ago. Paying the bill doesn't remove items from the kitchen."
+        text: "Freeze the tarts for 30 days and sell them next month as fresh pastries to protect full markup.",
+        feedback: "Defrosting fresh pastries ruins taste and reputation. Disappointed guests will leave negative reviews that harm long-term sales."
       }
     ],
-    reward: { cash: -10000, payables: -10000 },
+    reward: { cash: 6000, inventory: -6000 },
     renovation: "Upgrade seating"
   },
 
-  // --- LEVEL 6: COLLECTING THE RECEIVABLES ---
+  // --- LEVEL 6: DAY 6 - COLLECTING RECEIVABLES ---
   {
-    title: "Collecting the Receivables",
+    title: "Collecting the Corporate Invoice",
     level: 6,
     stage: 2,
-    conceptTag: "Cash Conversion Cycle",
-    story: "The tech company from Day 4 finally wires the ₹15,000 for their catering order into our bank account!",
-    question: "How does collecting this outstanding receivable affect our accounts?",
+    conceptTag: "Receivables Collection",
+    story: "Day 30 is here! The software studio's ₹15,000 catering invoice is now due. We need funds to pay upcoming bakery supplies. How should we proceed?",
+    question: "Which action converts this ₹15,000 receivable into bank cash most efficiently?",
     options: [
       {
         label: "A",
-        text: "Cash rises (+₹15,000), Accounts Receivable falls (-₹15,000), and Profit is unchanged.",
+        text: "Send an automated invoice reminder with our instant bank QR code to collect the full ₹15,000.",
         correct: true,
-        feedback: "Exactly! Collecting an invoice converts a receivable into liquid cash. Profit was already recorded at the time of delivery, so it isn't counted again."
+        feedback: "Prompt and professional! Active receivables management speeds up cash flow without sacrificing a single rupee. The ₹15,000 lands straight in our bank account!"
       },
       {
         label: "B",
-        text: "Net profit increases by ₹15,000 because new money entered the bank.",
-        feedback: "Profit measures economic value creation when the sale was completed. Collecting the cash is simply shifting one asset (receivables) into another (cash)."
+        text: "Offer an extra ₹2,000 discount if they pay today, accepting ₹13,000 just to avoid waiting.",
+        feedback: "Unnecessary surrender! The invoice is already due today. Giving up ₹2,000 of your hard-earned profit without first asking for payment gives away 13% of your revenue for free."
       },
       {
         label: "C",
-        text: "Accounts Payable increases by ₹15,000.",
-        feedback: "Payables are debts you owe. This was an incoming payment from a client settling their debt to you."
+        text: "Hire an outside recovery agency for a ₹3,000 fee to demand immediate payment from the company.",
+        feedback: "Way too aggressive! They are a friendly local corporate client on standard 30-day payment terms. Sending debt collectors damages high-value relationships."
       }
     ],
     reward: { cash: 15000, receivables: -15000 },
     renovation: "Paint the storefront"
   },
 
-  // --- LEVEL 7: OPERATING OVERHEAD (OPEX) ---
+  // --- LEVEL 7: DAY 7 - EQUIPMENT CAPEX VS. CASH BUFFER ---
   {
-    title: "Operating Fixed Overhead",
+    title: "The Espresso Machine Upgrade",
     level: 7,
     stage: 2,
-    conceptTag: "Operating Expenses (OpEx)",
-    story: "Monthly café rent and electricity total ₹8,000. Unlike inventory, rent is an ongoing operational service that doesn't leave an asset on the shelves. We pay ₹8,000 cash to the landlord.",
-    question: "How does paying this monthly operating expense appear on the books?",
+    conceptTag: "Equipment CapEx & Runway",
+    story: "An equipment vendor offers an Italian commercial espresso machine for ₹25,000 cash. Our bank balance is ₹28,000, and our monthly shop rent of ₹12,000 is due in 3 days.",
+    question: "Should we purchase the espresso machine right now?",
     options: [
       {
         label: "A",
-        text: "Cash decreases (-₹8,000) and Net Profit decreases (-₹8,000) as an operating expense.",
-        correct: true,
-        feedback: "Spot on! Operating expenses directly consume cash and reduce net profit because no resaleable asset is acquired."
+        text: "Buy it immediately for ₹25,000 — high-end coffee equipment always drives faster growth than paying rent.",
+        feedback: "Fatal cash crisis! Spending ₹25,000 leaves only ₹3,000 in your account. You will default on your ₹12,000 rent in 3 days and risk eviction!"
       },
       {
         label: "B",
-        text: "Inventory increases by ₹8,000 because the café was open.",
-        feedback: "Rent is an operating expense, not physical stock you can resell."
+        text: "Put down a ₹15,000 deposit and promise to pay the remaining ₹10,000 next week after rent.",
+        feedback: "Still too risky! Paying ₹15,000 leaves only ₹13,000. After paying ₹12,000 rent, you are left with just ₹1,000 with a ₹10,000 debt hanging over you."
       },
       {
         label: "C",
-        text: "Accounts Payable increases by ₹8,000.",
-        feedback: "Since we paid in cash today, no liability was left unpaid."
+        text: "Hold off until next month — spending ₹25,000 leaves only ₹3,000, causing an immediate rent default.",
+        correct: true,
+        feedback: "Superb financial discipline! A business can be profitable on paper, but a badly timed capital expense (CapEx) that empties your bank right before rent can shut you down overnight!"
       }
     ],
-    reward: { cash: -8000, profit: -8000 },
+    reward: { cash: 0, profit: 0 },
     renovation: "Install new machine"
   },
 
-  // --- LEVEL 8: CAPITAL INVESTMENT & PAYBACK ---
+  // --- LEVEL 8: DAY 8 - FIXED OVERHEAD VS VARIABLE COSTS ---
   {
-    title: "Equipment CapEx & Liquidity Buffer",
+    title: "The Rainy Week Dilemma",
     level: 8,
     stage: 3,
-    conceptTag: "CapEx vs Liquidity",
-    story: "A commercial nitro-cold brew dispenser costs ₹12,000 in cash. It is projected to generate ₹4,000 in monthly high-margin profit.",
-    question: "Before committing ₹12,000 cash, what is the most critical financial test?",
+    conceptTag: "Fixed Overhead vs. Volume",
+    story: "Our monthly café rent and power is fixed at ₹12,000 regardless of sales. Each cup costs ₹35 in milk & beans and sells for ₹120 (₹85 margin). A rainy week slows foot traffic.",
+    question: "How should we think about our ₹12,000 fixed overhead when sales slow down?",
     options: [
       {
         label: "A",
-        text: "Confirm our remaining cash buffer can still pay upcoming bills and calculate the payback period.",
-        correct: true,
-        feedback: "Wise move! A company can be profitable on paper but fail if a capital expenditure drains cash below what is needed for daily operations."
+        text: "Fixed rent drops automatically whenever customer foot traffic decreases during monsoon season.",
+        feedback: "Unfortunately landlords don't adjust rent for rain! Fixed overhead must be paid in full regardless of weather or customer count."
       },
       {
         label: "B",
-        text: "Buy immediately as long as competitors don't have it.",
-        feedback: "Equipment purchases must make economic sense and maintain safe operational liquidity."
+        text: "Fixed costs stay ₹12,000 regardless, so running promotions to boost cup volume lowers our fixed cost per cup.",
+        correct: true,
+        feedback: "Brilliant operating leverage insight! Because rent stays ₹12,000, selling 1,200 cups costs ₹10 rent per cup, while selling only 300 cups costs ₹40 rent per cup. Volume wins!"
       },
       {
         label: "C",
-        text: "Never spend cash on equipment under any circumstances.",
-        feedback: "Productive assets drive business growth. The discipline is pacing purchases with safe cash buffers."
+        text: "Ingredient costs stay ₹12,000 fixed every month even if we brew 200 cups or 2,000 cups.",
+        feedback: "Ingredients are variable costs, not fixed. If you brew 200 cups you use ₹7,000 in ingredients; if you brew 2,000 cups you use ₹70,000."
       }
     ],
-    reward: { cash: -12000, profit: 4000 },
+    reward: { cash: -12000, profit: -12000 },
     renovation: "Unlock second location"
   },
 
-  // --- LEVEL 9: CONTRIBUTION MARGIN & BREAK-EVEN ---
+  // --- LEVEL 9: DAY 9 - BREAK-EVEN ANALYSIS ---
   {
-    title: "Unit Contribution & Break-Even",
+    title: "The Daily Break-Even Target",
     level: 9,
     stage: 3,
-    conceptTag: "Break-Even Economics",
-    story: "Fixed café rent and salaries are ₹30,000/month. We sell signature lattes for ₹200 with ₹80 in ingredient costs (a contribution margin of ₹120 per cup).",
-    question: "How many cups must we sell each month just to break even on our fixed costs?",
+    conceptTag: "Daily Break-Even Target",
+    story: "Our daily café overhead (rent, electricity, barista wages) is ₹1,600. Every cup of coffee sells for ₹110 with ₹30 in beans & milk, generating ₹80 in gross profit per cup.",
+    question: "How many cups must we sell each day just to break even (cover our ₹1,600 daily expenses)?",
     options: [
       {
         label: "A",
-        text: "250 cups (₹30,000 fixed overhead ÷ ₹120 contribution margin per cup).",
+        text: "20 cups per day (20 cups × ₹80 gross profit = ₹1,600 to cover all daily overhead).",
         correct: true,
-        feedback: "Exact math! Break-even volume = Fixed Costs ÷ Unit Contribution. After 250 cups cover the rent, every extra cup contributes ₹120 directly to net profit!"
+        feedback: "Exact financial math! Break-even = Fixed Expenses (₹1,600) ÷ Profit per Cup (₹80) = 20 cups. Once you brew cup #21, you enter pure daily profit!"
       },
       {
         label: "B",
-        text: "150 cups.",
-        feedback: "150 cups × ₹120 = ₹18,000, leaving you ₹12,000 short of covering the ₹30,000 overhead."
+        text: "40 cups per day (40 cups × ₹80 gross profit = ₹3,200, generating ₹1,600 excess profit).",
+        feedback: "40 cups generates ₹3,200 gross margin, which creates a wonderful ₹1,600 net profit! But the minimum threshold to break even is 20 cups."
       },
       {
         label: "C",
-        text: "500 cups.",
-        feedback: "500 cups produces ₹60,000 contribution, double your required break-even volume."
+        text: "15 cups per day (15 cups × ₹110 total revenue = ₹1,650, disregarding ingredient costs).",
+        feedback: "Watch out for the revenue trap! 15 cups brings ₹1,650 in revenue, but ingredients cost ₹450, leaving only ₹1,200—which is ₹400 short of paying daily bills."
       }
     ],
-    reward: { cash: 12000, profit: 12000 },
+    reward: { cash: 15000, profit: 15000 },
     renovation: "Add delivery counter"
   },
 
-  // --- LEVEL 10: THE TURNAROUND AUDIT ---
+  // --- LEVEL 10: DAY 10 - THE TURNAROUND AUDIT ---
   {
-    title: "The Turnaround Audit",
+    title: "The Grand Profit Audit",
     level: 10,
     stage: 4,
-    conceptTag: "Working Capital Health",
-    story: "Quarterly Audit: Sharma's Café is generating strong unit margins, converting receivables smoothly, and maintaining a healthy liquidity buffer.",
-    question: "What core financial principle has successfully saved Sharma's Café from failure?",
+    conceptTag: "Profit vs. Cash in Bank",
+    story: "End of the quarter! Mr. Sharma's books show ₹25,000 in Net Profit, yet the café bank account only has ₹15,000 in liquid cash. A local shopkeeper asks how this can happen.",
+    question: "What explains why Sharma's Café has ₹25,000 Profit but only ₹15,000 Cash in the bank?",
     options: [
       {
         label: "A",
-        text: "A sustainable business requires both profitable unit economics AND disciplined working capital liquidity.",
-        correct: true,
-        feedback: "You've earned your Master of Business insight! Revenue and profit measure value created, but cash flow and working capital keep the doors open. Sharma's Café is fully saved!"
+        text: "The bank deducted a ₹10,000 secret accounting penalty for earning more profit than expected.",
+        feedback: "Banks charge standard transaction fees, but they don't seize profits. The gap is caused by the timing of business operations."
       },
       {
         label: "B",
-        text: "As long as sales grow, cash flow and debt take care of themselves.",
-        feedback: "The classic trap! Uncontrolled growth without working capital discipline is the leading cause of sudden insolvency."
+        text: "₹10,000 of profit is tied up in unsold shelf inventory and pending client invoices not yet collected.",
+        correct: true,
+        feedback: "You have mastered business finance! Accrual profit measures the value your café created, but cash measures spendable bank money. Understanding working capital is what separates master entrepreneurs from amateurs!"
       },
       {
         label: "C",
-        text: "Accounting is just numbers for tax filings, not managing a business.",
-        feedback: "Financial statements are the operational cockpit of any business, from a café to a public conglomerate."
+        text: "Cash and net profit are legally required to match, so our accountant made a ₹10,000 bookkeeping error.",
+        feedback: "The biggest misconception in business! Cash and profit almost never match because inventory purchases and customer payment terms happen at different times."
       }
     ],
     reward: { cash: 15000, payables: -5000, profit: 10000 },
@@ -364,10 +364,10 @@ export default function Home() {
   // Load saved progress on mount
   useEffect(() => {
     try {
-      const savedMetrics = localStorage.getItem("cash_crumbs_metrics_v3");
-      const savedCompleted = localStorage.getItem("cash_crumbs_completed_v3");
-      const savedDecor = localStorage.getItem("cash_crumbs_decor_v3");
-      const onboardingSeen = localStorage.getItem("cash_crumbs_onboarding_v3");
+      const savedMetrics = localStorage.getItem("cash_crumbs_metrics_v4");
+      const savedCompleted = localStorage.getItem("cash_crumbs_completed_v4");
+      const savedDecor = localStorage.getItem("cash_crumbs_decor_v4");
+      const onboardingSeen = localStorage.getItem("cash_crumbs_onboarding_v4");
 
       if (savedMetrics) {
         const parsed = JSON.parse(savedMetrics);
@@ -396,9 +396,9 @@ export default function Home() {
   // Save updates to localStorage
   useEffect(() => {
     try {
-      localStorage.setItem("cash_crumbs_metrics_v3", JSON.stringify(metrics));
-      localStorage.setItem("cash_crumbs_completed_v3", JSON.stringify(completed));
-      localStorage.setItem("cash_crumbs_decor_v3", JSON.stringify(decorChoices));
+      localStorage.setItem("cash_crumbs_metrics_v4", JSON.stringify(metrics));
+      localStorage.setItem("cash_crumbs_completed_v4", JSON.stringify(completed));
+      localStorage.setItem("cash_crumbs_decor_v4", JSON.stringify(decorChoices));
     } catch {
       // ignore
     }
@@ -424,7 +424,7 @@ export default function Home() {
   function handleStartFirstDay() {
     setShowOnboarding(false);
     try {
-      localStorage.setItem("cash_crumbs_onboarding_v3", "true");
+      localStorage.setItem("cash_crumbs_onboarding_v4", "true");
     } catch {
       // ignore
     }
@@ -495,10 +495,10 @@ export default function Home() {
     setShowDecorSelector(null);
     setShowJournal(false);
     try {
-      localStorage.removeItem("cash_crumbs_metrics_v3");
-      localStorage.removeItem("cash_crumbs_completed_v3");
-      localStorage.removeItem("cash_crumbs_decor_v3");
-      localStorage.removeItem("cash_crumbs_onboarding_v3");
+      localStorage.removeItem("cash_crumbs_metrics_v4");
+      localStorage.removeItem("cash_crumbs_completed_v4");
+      localStorage.removeItem("cash_crumbs_decor_v4");
+      localStorage.removeItem("cash_crumbs_onboarding_v4");
     } catch {
       // ignore
     }
