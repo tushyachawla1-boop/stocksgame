@@ -1,506 +1,44 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import CafeScene from "./components/CafeScene";
-import MrSharmaAvatar, { Expression } from "./components/MrSharmaAvatar";
-import DecorSelectorModal, { DecorChoice, DECOR_OPTIONS } from "./components/DecorSelectorModal";
-import TaskJournalModal from "./components/TaskJournalModal";
-import ConfettiEffect from "./components/ConfettiEffect";
+import React, { useState, useEffect, useRef } from "react";
+import Link from "next/link";
+import LandingHero from "./components/LandingHero";
+import DaadiDialogue from "./components/DaadiDialogue";
+import DecisionCards from "./components/DecisionCards";
+import GameExperience from "./components/GameExperience";
 import { sounds } from "./components/SoundManager";
-import CompanyBooksPanel, { BusinessMetrics } from "./components/CompanyBooksPanel";
-import ProgressionMapModal from "./components/ProgressionMapModal";
-import MarketTimeMachineModal from "./components/MarketTimeMachineModal";
-import OnboardingModal from "./components/OnboardingModal";
-
-type Puzzle = {
-  title: string;
-  level: number;
-  stage: number;
-  conceptTag: string;
-  story: string;
-  question: string;
-  options: { label: string; text: string; correct?: boolean; feedback: string }[];
-  reward: Partial<Record<keyof BusinessMetrics, number>>;
-  renovation: string;
-};
-
-const PUZZLES: Puzzle[] = [
-  // --- LEVEL 1: DAY 1 - STOCKING THE PANTRY ---
-  {
-    title: "Stocking the Pantry",
-    level: 1,
-    stage: 1,
-    conceptTag: "Cash Cushion vs. Stock",
-    story: "Welcome to Sharma's Café! We have ₹40,000 cash in the bank and empty coffee shelves. Our roaster offers three starter packages to kick off our opening week:",
-    question: "Which starter bean order is the safest move for Day 1?",
-    options: [
-      {
-        label: "A",
-        text: "Buy 1 bulk bag for ₹5,000 cash — preserve ₹35,000 liquid cushion while testing customer tastes.",
-        correct: true,
-        feedback: "Genius! In a new café, keeping cash cushion while testing demand is much safer than over-buying. You swapped ₹5,000 cash for ₹5,000 inventory—your total wealth is completely safe!"
-      },
-      {
-        label: "B",
-        text: "Buy 4 bulk bags for ₹18,000 cash — grab an upfront ₹2,000 discount before bean prices rise.",
-        feedback: "Tempting discount, but risky! Tying up nearly half your cash before knowing customer taste leaves you vulnerable if unexpected repairs arise."
-      },
-      {
-        label: "C",
-        text: "Buy 8 bulk bags for ₹35,000 cash — pack all shelves completely to impress walk-in customers.",
-        feedback: "Dangerous trap! You'd have only ₹5,000 cash left in the bank to pay rent or staff. A full shelf cannot pay tomorrow's electricity bills."
-      }
-    ],
-    reward: { cash: -5000, inventory: 5000 },
-    renovation: "Repair tables"
-  },
-
-  // --- LEVEL 2: DAY 2 - PRICING FOR PROFIT ---
-  {
-    title: "Pricing the Signature Cappuccino",
-    level: 2,
-    stage: 1,
-    conceptTag: "Price & Profit Margin",
-    story: "Opening rush! Customers are lining up. Each cappuccino uses ₹30 worth of roasted beans and milk from inventory. How should we price each cup?",
-    question: "Which pricing choice gives us the strongest profit to pay rent and wages?",
-    options: [
-      {
-        label: "A",
-        text: "Price at ₹40 per cup (₹10 profit) to undercut every café on the street and maximize volume.",
-        feedback: "The race to the bottom! At only ₹10 profit per cup, you would need to brew 1,200 cups just to cover basic monthly shop rent."
-      },
-      {
-        label: "B",
-        text: "Price at ₹120 per cup (₹90 profit) to build a healthy margin for daily expenses and café upgrades.",
-        correct: true,
-        feedback: "Spot on! An ₹90 contribution margin per cup gives you the cash flow to pay rent, reward your staff, and reinvest into upgrading your café!"
-      },
-      {
-        label: "C",
-        text: "Price at ₹280 per cup (₹250 profit) to position Sharma's Café as an exclusive luxury lounge.",
-        feedback: "Too steep! While ₹250 profit sounds appealing, exorbitant prices scare away regular neighborhood commuters."
-      }
-    ],
-    reward: { cash: 12000, inventory: -3000, profit: 9000 },
-    renovation: "Repair espresso machine"
-  },
-
-  // --- LEVEL 3: DAY 3 - SUPPLIER TERMS & DISCOUNTS ---
-  {
-    title: "The Dairy Supplier Invoice",
-    level: 3,
-    stage: 1,
-    conceptTag: "Early Payment Discount",
-    story: "Our dairy distributor delivers ₹10,000 of fresh milk and butter. We have ₹47,000 in bank cash. The distributor offers three invoice settlement choices:",
-    question: "Which payment choice makes the most financial sense today?",
-    options: [
-      {
-        label: "A",
-        text: "Pay ₹9,500 cash today to secure a ₹500 instant cash discount and carry zero debt.",
-        correct: true,
-        feedback: "Smart cash management! With plenty of cash buffer (₹47,000), taking the ₹500 discount is guaranteed savings. You earn ₹500 profit and owe nothing!"
-      },
-      {
-        label: "B",
-        text: "Pay ₹10,000 in 30 days so we can keep all ₹47,000 cash sitting in our account this month.",
-        feedback: "Delaying is only helpful if cash is tight. When you have a solid ₹47,000 surplus, passing up a guaranteed ₹500 discount wastes free money."
-      },
-      {
-        label: "C",
-        text: "Split the payment: pay ₹5,000 today and ₹5,000 in 30 days to partially delay cash outflow.",
-        feedback: "Splitting loses the entire ₹500 discount without providing any real cash advantage when your bank balance is already healthy."
-      }
-    ],
-    reward: { cash: -9500, inventory: 10000, profit: 500 },
-    renovation: "Restock counter"
-  },
-
-  // --- LEVEL 4: DAY 4 - THE CORPORATE CATERING DEAL ---
-  {
-    title: "The Tech Park Catering Deal",
-    level: 4,
-    stage: 1,
-    conceptTag: "Cash Sales vs. Invoicing",
-    story: "A software studio next door orders ₹15,000 of coffee & pastries for their team. The ingredients cost us ₹6,000. They can only pay via official 30-day corporate bank transfer.",
-    question: "How should Sharma's Café handle this corporate proposal?",
-    options: [
-      {
-        label: "A",
-        text: "Decline the order — only accept counter orders that pay cash or UPI immediately upon pickup.",
-        feedback: "Too rigid! B2B corporate catering is the most lucrative revenue stream in the neighborhood. Turning them away hands high-margin repeat business to competitors."
-      },
-      {
-        label: "B",
-        text: "Demand a 50% cash advance of ₹7,500 upfront and cancel the catering if they insist on standard billing.",
-        feedback: "Corporate accounting departments rarely issue informal cash advances. Demanding this will cause them to switch to a competitor who understands corporate invoicing."
-      },
-      {
-        label: "C",
-        text: "Fulfill the ₹15,000 order — record ₹9,000 profit today and track the ₹15,000 as Accounts Receivable.",
-        correct: true,
-        feedback: "Masterful business move! You earn ₹9,000 profit by delivering great service. The ₹15,000 isn't bank cash yet, but it's a legally binding asset (Receivable) coming in 30 days!"
-      }
-    ],
-    reward: { receivables: 15000, inventory: -6000, profit: 9000 },
-    renovation: "Open patio"
-  },
-
-  // --- LEVEL 5: DAY 5 - PERISHABLE INVENTORY TRAP ---
-  {
-    title: "Expiring Strawberry Pastries",
-    level: 5,
-    stage: 1,
-    conceptTag: "Perishable Stock & Clearance",
-    story: "We have ₹6,000 worth of artisanal strawberry tarts in the showcase that expire in 48 hours. Foot traffic has slowed due to afternoon rain.",
-    question: "What is the best way to recover our invested money?",
-    options: [
-      {
-        label: "A",
-        text: "Keep full retail price at ₹10,000 and wait, hoping evening dessert shoppers buy them all.",
-        feedback: "Perishable gamble! If they expire unsold in 48 hours, they turn into total waste worth ₹0. Hope is not a sound inventory strategy."
-      },
-      {
-        label: "B",
-        text: "Run a 'Rainy Day Special' at ₹6,000 to recover 100% of our ingredient cost in liquid cash.",
-        correct: true,
-        feedback: "Masterful inventory management! Recovering your ₹6,000 cash before spoilage keeps your working capital liquid and attracts happy customers who will return!"
-      },
-      {
-        label: "C",
-        text: "Freeze the tarts for 30 days and sell them next month as fresh pastries to protect full markup.",
-        feedback: "Defrosting fresh pastries ruins taste and reputation. Disappointed guests will leave negative reviews that harm long-term sales."
-      }
-    ],
-    reward: { cash: 6000, inventory: -6000 },
-    renovation: "Upgrade seating"
-  },
-
-  // --- LEVEL 6: DAY 6 - COLLECTING RECEIVABLES ---
-  {
-    title: "Collecting the Corporate Invoice",
-    level: 6,
-    stage: 2,
-    conceptTag: "Receivables Collection",
-    story: "Day 30 is here! The software studio's ₹15,000 catering invoice is now due. We need funds to pay upcoming bakery supplies. How should we proceed?",
-    question: "Which action converts this ₹15,000 receivable into bank cash most efficiently?",
-    options: [
-      {
-        label: "A",
-        text: "Send an automated invoice reminder with our instant bank QR code to collect the full ₹15,000.",
-        correct: true,
-        feedback: "Prompt and professional! Active receivables management speeds up cash flow without sacrificing a single rupee. The ₹15,000 lands straight in our bank account!"
-      },
-      {
-        label: "B",
-        text: "Offer an extra ₹2,000 discount if they pay today, accepting ₹13,000 just to avoid waiting.",
-        feedback: "Unnecessary surrender! The invoice is already due today. Giving up ₹2,000 of your hard-earned profit without first asking for payment gives away 13% of your revenue for free."
-      },
-      {
-        label: "C",
-        text: "Hire an outside recovery agency for a ₹3,000 fee to demand immediate payment from the company.",
-        feedback: "Way too aggressive! They are a friendly local corporate client on standard 30-day payment terms. Sending debt collectors damages high-value relationships."
-      }
-    ],
-    reward: { cash: 15000, receivables: -15000 },
-    renovation: "Paint the storefront"
-  },
-
-  // --- LEVEL 7: DAY 7 - EQUIPMENT CAPEX VS. CASH BUFFER ---
-  {
-    title: "The Espresso Machine Upgrade",
-    level: 7,
-    stage: 2,
-    conceptTag: "Equipment CapEx & Runway",
-    story: "An equipment vendor offers an Italian commercial espresso machine for ₹25,000 cash. Our bank balance is ₹28,000, and our monthly shop rent of ₹12,000 is due in 3 days.",
-    question: "Should we purchase the espresso machine right now?",
-    options: [
-      {
-        label: "A",
-        text: "Buy it immediately for ₹25,000 — high-end coffee equipment always drives faster growth than paying rent.",
-        feedback: "Fatal cash crisis! Spending ₹25,000 leaves only ₹3,000 in your account. You will default on your ₹12,000 rent in 3 days and risk eviction!"
-      },
-      {
-        label: "B",
-        text: "Put down a ₹15,000 deposit and promise to pay the remaining ₹10,000 next week after rent.",
-        feedback: "Still too risky! Paying ₹15,000 leaves only ₹13,000. After paying ₹12,000 rent, you are left with just ₹1,000 with a ₹10,000 debt hanging over you."
-      },
-      {
-        label: "C",
-        text: "Hold off until next month — spending ₹25,000 leaves only ₹3,000, causing an immediate rent default.",
-        correct: true,
-        feedback: "Superb financial discipline! A business can be profitable on paper, but a badly timed capital expense (CapEx) that empties your bank right before rent can shut you down overnight!"
-      }
-    ],
-    reward: { cash: 0, profit: 0 },
-    renovation: "Install new machine"
-  },
-
-  // --- LEVEL 8: DAY 8 - FIXED OVERHEAD VS VARIABLE COSTS ---
-  {
-    title: "The Rainy Week Dilemma",
-    level: 8,
-    stage: 3,
-    conceptTag: "Fixed Overhead vs. Volume",
-    story: "Our monthly café rent and power is fixed at ₹12,000 regardless of sales. Each cup costs ₹35 in milk & beans and sells for ₹120 (₹85 margin). A rainy week slows foot traffic.",
-    question: "How should we think about our ₹12,000 fixed overhead when sales slow down?",
-    options: [
-      {
-        label: "A",
-        text: "Fixed rent drops automatically whenever customer foot traffic decreases during monsoon season.",
-        feedback: "Unfortunately landlords don't adjust rent for rain! Fixed overhead must be paid in full regardless of weather or customer count."
-      },
-      {
-        label: "B",
-        text: "Fixed costs stay ₹12,000 regardless, so running promotions to boost cup volume lowers our fixed cost per cup.",
-        correct: true,
-        feedback: "Brilliant operating leverage insight! Because rent stays ₹12,000, selling 1,200 cups costs ₹10 rent per cup, while selling only 300 cups costs ₹40 rent per cup. Volume wins!"
-      },
-      {
-        label: "C",
-        text: "Ingredient costs stay ₹12,000 fixed every month even if we brew 200 cups or 2,000 cups.",
-        feedback: "Ingredients are variable costs, not fixed. If you brew 200 cups you use ₹7,000 in ingredients; if you brew 2,000 cups you use ₹70,000."
-      }
-    ],
-    reward: { cash: -12000, profit: -12000 },
-    renovation: "Unlock second location"
-  },
-
-  // --- LEVEL 9: DAY 9 - BREAK-EVEN ANALYSIS ---
-  {
-    title: "The Daily Break-Even Target",
-    level: 9,
-    stage: 3,
-    conceptTag: "Daily Break-Even Target",
-    story: "Our daily café overhead (rent, electricity, barista wages) is ₹1,600. Every cup of coffee sells for ₹110 with ₹30 in beans & milk, generating ₹80 in gross profit per cup.",
-    question: "How many cups must we sell each day just to break even (cover our ₹1,600 daily expenses)?",
-    options: [
-      {
-        label: "A",
-        text: "20 cups per day (20 cups × ₹80 gross profit = ₹1,600 to cover all daily overhead).",
-        correct: true,
-        feedback: "Exact financial math! Break-even = Fixed Expenses (₹1,600) ÷ Profit per Cup (₹80) = 20 cups. Once you brew cup #21, you enter pure daily profit!"
-      },
-      {
-        label: "B",
-        text: "40 cups per day (40 cups × ₹80 gross profit = ₹3,200, generating ₹1,600 excess profit).",
-        feedback: "40 cups generates ₹3,200 gross margin, which creates a wonderful ₹1,600 net profit! But the minimum threshold to break even is 20 cups."
-      },
-      {
-        label: "C",
-        text: "15 cups per day (15 cups × ₹110 total revenue = ₹1,650, disregarding ingredient costs).",
-        feedback: "Watch out for the revenue trap! 15 cups brings ₹1,650 in revenue, but ingredients cost ₹450, leaving only ₹1,200—which is ₹400 short of paying daily bills."
-      }
-    ],
-    reward: { cash: 15000, profit: 15000 },
-    renovation: "Add delivery counter"
-  },
-
-  // --- LEVEL 10: DAY 10 - THE TURNAROUND AUDIT ---
-  {
-    title: "The Grand Profit Audit",
-    level: 10,
-    stage: 4,
-    conceptTag: "Profit vs. Cash in Bank",
-    story: "End of the quarter! Mr. Sharma's books show ₹25,000 in Net Profit, yet the café bank account only has ₹15,000 in liquid cash. A local shopkeeper asks how this can happen.",
-    question: "What explains why Sharma's Café has ₹25,000 Profit but only ₹15,000 Cash in the bank?",
-    options: [
-      {
-        label: "A",
-        text: "The bank deducted a ₹10,000 secret accounting penalty for earning more profit than expected.",
-        feedback: "Banks charge standard transaction fees, but they don't seize profits. The gap is caused by the timing of business operations."
-      },
-      {
-        label: "B",
-        text: "₹10,000 of profit is tied up in unsold shelf inventory and pending client invoices not yet collected.",
-        correct: true,
-        feedback: "You have mastered business finance! Accrual profit measures the value your café created, but cash measures spendable bank money. Understanding working capital is what separates master entrepreneurs from amateurs!"
-      },
-      {
-        label: "C",
-        text: "Cash and net profit are legally required to match, so our accountant made a ₹10,000 bookkeeping error.",
-        feedback: "The biggest misconception in business! Cash and profit almost never match because inventory purchases and customer payment terms happen at different times."
-      }
-    ],
-    reward: { cash: 15000, payables: -5000, profit: 10000 },
-    renovation: "Save the business"
-  }
-];
-
-function formatINR(val: number): string {
-  const isNeg = val < 0;
-  const abs = Math.abs(Math.round(val));
-  return `${isNeg ? "-" : ""}₹${abs.toLocaleString("en-IN")}`;
-}
-
-const DEFAULT_METRICS: BusinessMetrics = {
-  cash: 40000,
-  inventory: 10000,
-  receivables: 0,
-  payables: 0,
-  profit: 0,
-  stars: 0,
-};
 
 export default function Home() {
-  const [metrics, setMetrics] = useState<BusinessMetrics>(DEFAULT_METRICS);
-  const [completed, setCompleted] = useState<string[]>([]);
-  const [decorChoices, setDecorChoices] = useState<Record<string, DecorChoice>>({});
-  const [recentDelta, setRecentDelta] = useState<Partial<Record<keyof BusinessMetrics, number>> | null>(null);
-
-  // Modals state
-  const [current, setCurrent] = useState<Puzzle | null>(null);
-  const [selected, setSelected] = useState<string | null>(null);
-  const [feedback, setFeedback] = useState<string | null>(null);
-  const [showDecorSelector, setShowDecorSelector] = useState<string | null>(null);
-  const [showJournal, setShowJournal] = useState<boolean>(false);
-  const [showProgressionMap, setShowProgressionMap] = useState<boolean>(false);
-  const [showMarketTimeMachine, setShowMarketTimeMachine] = useState<boolean>(false);
-  const [showOnboarding, setShowOnboarding] = useState<boolean>(false);
-
-  // FX & Audio
-  const [confettiActive, setConfettiActive] = useState<boolean>(false);
+  const [inGame, setInGame] = useState<boolean>(false);
   const [muted, setMuted] = useState<boolean>(false);
+  const daadiSectionRef = useRef<HTMLDivElement | null>(null);
 
-  // Load saved progress on mount
   useEffect(() => {
-    try {
-      const savedMetrics = localStorage.getItem("cash_crumbs_metrics_v4");
-      const savedCompleted = localStorage.getItem("cash_crumbs_completed_v4");
-      const savedDecor = localStorage.getItem("cash_crumbs_decor_v4");
-      const onboardingSeen = localStorage.getItem("cash_crumbs_onboarding_v4");
-
-      if (savedMetrics) {
-        const parsed = JSON.parse(savedMetrics);
-        setMetrics({
-          cash: typeof parsed.cash === "number" ? parsed.cash : DEFAULT_METRICS.cash,
-          inventory: typeof parsed.inventory === "number" ? parsed.inventory : DEFAULT_METRICS.inventory,
-          receivables: typeof parsed.receivables === "number" ? parsed.receivables : DEFAULT_METRICS.receivables,
-          payables: typeof parsed.payables === "number" ? parsed.payables : DEFAULT_METRICS.payables,
-          profit: typeof parsed.profit === "number" ? parsed.profit : DEFAULT_METRICS.profit,
-          stars: typeof parsed.stars === "number" ? parsed.stars : DEFAULT_METRICS.stars,
-        });
+    // Check if user came with ?play=true
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("play") === "true") {
+        setInGame(true);
       }
-      if (savedCompleted) setCompleted(JSON.parse(savedCompleted));
-      if (savedDecor) setDecorChoices(JSON.parse(savedDecor));
       setMuted(sounds.isMuted());
-
-      // Show onboarding if never seen
-      if (!onboardingSeen) {
-        setShowOnboarding(true);
-      }
-    } catch {
-      // Fallback
     }
   }, []);
 
-  // Save updates to localStorage
-  useEffect(() => {
-    try {
-      localStorage.setItem("cash_crumbs_metrics_v4", JSON.stringify(metrics));
-      localStorage.setItem("cash_crumbs_completed_v4", JSON.stringify(completed));
-      localStorage.setItem("cash_crumbs_decor_v4", JSON.stringify(decorChoices));
-    } catch {
-      // ignore
-    }
-  }, [metrics, completed, decorChoices]);
-
-  const nextPuzzle = PUZZLES.find((p) => !completed.includes(p.renovation)) ?? PUZZLES[PUZZLES.length - 1];
-  const progressPct = Math.min(100, Math.round((completed.length / PUZZLES.length) * 100));
-
-  function openPuzzle(puzzle = nextPuzzle) {
+  function handleEnterGame() {
     sounds.playPop();
-    setCurrent(puzzle);
-    setFeedback(null);
-    setSelected(null);
+    setInGame(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function openPuzzleByRenovationName(name: string) {
-    const puzzle = PUZZLES.find((p) => p.renovation === name);
-    if (puzzle) {
-      openPuzzle(puzzle);
-    }
-  }
-
-  function handleStartFirstDay() {
-    setShowOnboarding(false);
-    try {
-      localStorage.setItem("cash_crumbs_onboarding_v4", "true");
-    } catch {
-      // ignore
-    }
-    // Launch directly into Level 1
-    openPuzzle(PUZZLES[0]);
-  }
-
-  function choose(option: Puzzle["options"][number]) {
-    setSelected(option.label);
-    setFeedback(option.feedback);
-
-    if (option.correct && current) {
-      sounds.playStarChime();
-      sounds.playCoinSound();
-
-      const alreadyCompleted = completed.includes(current.renovation);
-      if (!alreadyCompleted) {
-        const delta = current.reward;
-        setRecentDelta(delta);
-
-        setMetrics((m) => ({
-          cash: Math.max(0, m.cash + (delta.cash ?? 0)),
-          inventory: Math.max(0, m.inventory + (delta.inventory ?? 0)),
-          receivables: Math.max(0, m.receivables + (delta.receivables ?? 0)),
-          payables: Math.max(0, m.payables + (delta.payables ?? 0)),
-          profit: m.profit + (delta.profit ?? 0),
-          stars: m.stars + 1,
-        }));
-
-        setCompleted((items) => [...items, current.renovation]);
-
-        // Automatically assign default decor choice so the visual change is made right away!
-        const defaultStyle = DECOR_OPTIONS[current.renovation]?.[0];
-        if (defaultStyle) {
-          setDecorChoices((prev) => ({ ...prev, [current.renovation]: defaultStyle }));
-        }
-      }
-    } else {
-      sounds.playErrorTone();
-    }
-  }
-
-  function handleContinueFromPuzzle() {
-    if (current) {
-      const renovationToDecorate = current.renovation;
-      setCurrent(null);
-      setFeedback(null);
-      setSelected(null);
-      setConfettiActive(true);
-      setShowDecorSelector(renovationToDecorate);
-    }
-  }
-
-  function handleSelectDecor(renovationName: string, decorChoice: DecorChoice) {
-    setDecorChoices((prev) => ({ ...prev, [renovationName]: decorChoice }));
-    setShowDecorSelector(null);
-  }
-
-  function resetGame() {
+  function handleBackToLanding() {
     sounds.playPop();
-    setMetrics(DEFAULT_METRICS);
-    setCompleted([]);
-    setDecorChoices({});
-    setRecentDelta(null);
-    setCurrent(null);
-    setFeedback(null);
-    setSelected(null);
-    setShowDecorSelector(null);
-    setShowJournal(false);
-    try {
-      localStorage.removeItem("cash_crumbs_metrics_v4");
-      localStorage.removeItem("cash_crumbs_completed_v4");
-      localStorage.removeItem("cash_crumbs_decor_v4");
-      localStorage.removeItem("cash_crumbs_onboarding_v4");
-    } catch {
-      // ignore
+    setInGame(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function handleScrollToDaadi() {
+    if (daadiSectionRef.current) {
+      daadiSectionRef.current.scrollIntoView({ behavior: "smooth" });
     }
   }
 
@@ -509,403 +47,352 @@ export default function Home() {
     setMuted(isNowMuted);
   }
 
+  // If in game mode, render the full functional game experience!
+  if (inGame) {
+    return <GameExperience onBackToLanding={handleBackToLanding} />;
+  }
+
   return (
-    <main className="min-h-screen px-3 py-3 md:px-6 md:py-5 max-w-7xl mx-auto flex flex-col justify-between">
-      {/* Confetti celebration burst */}
-      <ConfettiEffect active={confettiActive} onComplete={() => setConfettiActive(false)} />
-
-      {/* TOP HEADER & POSITIONING */}
-      <header className="mb-3 flex flex-wrap items-center justify-between gap-3 bg-amber-950/70 p-3 md:p-4 rounded-3xl border-2 border-amber-900/80 shadow-xl backdrop-blur-md">
-        {/* Brand & Tagline */}
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => setShowOnboarding(true)}
-            title="View Game Intro & Positioning"
-            className="flex h-12 w-12 items-center justify-center rounded-2xl border-3 border-amber-400 bg-gradient-to-tr from-amber-500 to-yellow-300 text-2xl shadow-lg hover:scale-105 transition-transform"
-          >
-            ☕
-          </button>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="font-heading text-xl md:text-2xl font-black text-amber-100 tracking-tight">
-                CASH <span className="text-amber-400">&amp;</span> CRUMBS
-              </h1>
-              <span className="hidden sm:inline-block rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider">
-                Financial Simulation
-              </span>
+    <div className="min-h-screen bg-[#2c1a0e] text-[#F7F0E3] font-sans-cafe selection:bg-[#E7B965] selection:text-[#38251E] flex flex-col justify-between">
+      
+      {/* 1. TOP NAVIGATION HEADER */}
+      <header className="sticky top-0 z-40 bg-[#38251E]/90 backdrop-blur-md border-b border-[#C87955]/30 px-4 md:px-8 py-3.5 shadow-lg">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
+          
+          {/* Brand Logo & Tagline */}
+          <Link href="/" className="flex items-center gap-3 group">
+            <div className="flex h-10 w-10 md:h-11 md:w-11 items-center justify-center rounded-2xl bg-gradient-to-tr from-[#C87955] to-[#E7B965] text-xl shadow-md group-hover:scale-105 transition-transform">
+              ☕
             </div>
-            <p className="text-[11px] md:text-xs text-amber-200/90 font-medium">
-              Restore a company. Master its finances. Understand the stock market.
-            </p>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="font-serif-editorial text-xl md:text-2xl font-black text-[#F7F0E3] tracking-tight">
+                  EXPOSURE
+                </span>
+                <span className="hidden sm:inline-block rounded-full bg-[#E7B965]/20 text-[#E7B965] border border-[#E7B965]/40 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider">
+                  Money Café
+                </span>
+              </div>
+              <p className="text-[10px] md:text-xs text-[#F7F0E3]/70 font-medium hidden sm:block">
+                Your friendly neighbourhood financial literacy experience
+              </p>
+            </div>
+          </Link>
+
+          {/* Center Navigation Links */}
+          <nav className="hidden lg:flex items-center gap-6 text-sm font-semibold text-[#F7F0E3]/85">
+            <button
+              onClick={handleScrollToDaadi}
+              className="hover:text-[#E7B965] transition-colors"
+            >
+              Meet Daadi
+            </button>
+            <a
+              href="#everyday-decisions"
+              className="hover:text-[#E7B965] transition-colors"
+            >
+              Real Trade-Offs
+            </a>
+            <a
+              href="#how-it-works"
+              className="hover:text-[#E7B965] transition-colors"
+            >
+              How It Works
+            </a>
+            <a
+              href="#your-table"
+              className="hover:text-[#E7B965] transition-colors"
+            >
+              The Café
+            </a>
+          </nav>
+
+          {/* Right Action Buttons */}
+          <div className="flex items-center gap-3">
+            {/* Audio Toggle */}
+            <button
+              onClick={toggleAudio}
+              title={muted ? "Unmute Audio" : "Mute Audio"}
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#C87955]/40 bg-[#38251E] text-amber-200 hover:bg-[#4a2e22] text-sm transition-colors"
+            >
+              {muted ? "🔇" : "🔊"}
+            </button>
+
+            {/* Direct Play CTA */}
+            <button
+              onClick={handleEnterGame}
+              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#C87955] to-[#A85B38] hover:from-[#A85B38] hover:to-[#894425] text-white font-serif-editorial text-sm font-bold shadow-md hover:scale-103 transition-all flex items-center gap-2 border border-[#E7B965]/40"
+            >
+              <span>Play Game</span>
+              <span>🎮</span>
+            </button>
           </div>
-        </div>
 
-        {/* Action Controls & HUD */}
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Stars Count Pill */}
-          <div className="hud-pill flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-amber-950 font-heading">
-            <span className="text-lg animate-star-burst">⭐</span>
-            <span>Stars: <strong className="text-amber-800">{metrics.stars}</strong></span>
-          </div>
-
-          {/* Day / Level Indicator */}
-          <div className="rounded-full border-2 border-amber-500 bg-amber-400 px-3.5 py-1.5 font-heading font-black text-amber-950 shadow text-xs">
-            Day {Math.min(10, completed.length + 1)}/10
-          </div>
-
-          {/* Learning Roadmap Button */}
-          <button
-            onClick={() => {
-              sounds.playPop();
-              setShowProgressionMap(true);
-            }}
-            className="btn-gs-blue px-3 py-1.5 rounded-xl font-heading font-bold text-xs flex items-center gap-1.5"
-            title="View 5-Stage Learning Roadmap"
-          >
-            <span>🗺️</span>
-            <span className="hidden sm:inline">Roadmap</span>
-          </button>
-
-          {/* Time Machine Quick Access Button */}
-          <button
-            onClick={() => {
-              sounds.playPop();
-              setShowMarketTimeMachine(true);
-            }}
-            className="btn-gs-gold px-3 py-1.5 rounded-xl font-heading font-black text-xs flex items-center gap-1.5 text-amber-950"
-            title="Explore Historical Dot-Com Bubble (1997-2002)"
-          >
-            <span>🕰️</span>
-            <span className="hidden md:inline">Time Machine</span>
-          </button>
-
-          {/* Audio Mute/Unmute */}
-          <button
-            onClick={toggleAudio}
-            title={muted ? "Unmute Audio" : "Mute Audio"}
-            className="flex h-9 w-9 items-center justify-center rounded-xl border-2 border-amber-700 bg-amber-950 text-amber-200 hover:bg-amber-900"
-          >
-            {muted ? "🔇" : "🔊"}
-          </button>
         </div>
       </header>
 
-      {/* PERSISTENT COMPANY BOOKS (BALANCE SHEET & WORKING CAPITAL) */}
-      <section className="mb-3">
-        <CompanyBooksPanel
-          metrics={metrics}
-          recentDelta={recentDelta}
-        />
-      </section>
+      {/* 2. SECTION A: CINEMATIC HERO */}
+      <LandingHero
+        onEnterCafe={handleEnterGame}
+        onLetDaadiExplain={handleScrollToDaadi}
+      />
 
-      {/* MAIN CAFÉ INTERACTIVE SCENE */}
-      <section className="relative my-1">
-        <CafeScene
-          completed={completed}
-          decorChoices={decorChoices}
-          progress={progressPct}
-          onOpenPuzzleByRenovation={openPuzzleByRenovationName}
-        />
-      </section>
-
-      {/* BOTTOM ACTION DOCK (Gardenscapes Game Loop) */}
-      <footer className="mt-3 flex items-center justify-between gap-3 bg-amber-950/70 p-3 rounded-3xl border-2 border-amber-900/80 shadow-xl backdrop-blur-md">
-        {/* Bottom Left: Renovation Journal */}
-        <button
-          onClick={() => {
-            sounds.playPop();
-            setShowJournal(true);
-          }}
-          className="btn-gs-blue font-heading px-4 py-3 md:px-5 md:py-3.5 text-xs md:text-sm font-extrabold rounded-2xl flex items-center gap-2 shadow-lg group relative"
-        >
-          <span className="text-xl group-hover:scale-110 transition-transform">📖</span>
-          <span>RENOVATION NOTEBOOK</span>
-          {10 - completed.length > 0 && (
-            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-red-500 font-black text-white text-[10px] border-2 border-white animate-pulse">
-              {10 - completed.length}
+      {/* 3. SECTION A.2: DAADI EXPLAINS THE GAME (Interactive Conversation) */}
+      <section
+        ref={daadiSectionRef}
+        id="meet-daadi"
+        className="py-12 md:py-16 px-4 md:px-8 bg-gradient-to-b from-[#2c1a0e] via-[#38251E] to-[#2c1a0e]"
+      >
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center max-w-2xl mx-auto mb-8 space-y-2">
+            <span className="text-xs font-bold uppercase tracking-widest text-[#E7B965]">
+              Pull Up A Chair
             </span>
-          )}
-        </button>
-
-        {/* Center: Educational Positioning & Reset */}
-        <div className="hidden lg:flex flex-col items-center text-center">
-          <span className="text-[11px] font-bold text-amber-200">
-            Learn finance by running a business — not by memorising definitions.
-          </span>
-          <button
-            onClick={resetGame}
-            className="text-[10px] text-amber-300/60 hover:text-amber-100 underline mt-0.5"
-          >
-            Reset Progress
-          </button>
-        </div>
-
-        {/* Bottom Right: Gardenscapes Big Play Button */}
-        <button
-          onClick={() => openPuzzle()}
-          className="btn-gs-green font-heading px-6 py-3 md:px-8 md:py-3.5 text-sm md:text-lg font-black uppercase tracking-wider rounded-2xl flex items-center gap-3 shadow-2xl group transition-transform hover:scale-103"
-        >
-          <div className="flex flex-col items-start leading-none">
-            <span className="text-[10px] font-bold text-emerald-100 tracking-widest opacity-90">
-              DAY {nextPuzzle.level} • STAGE {nextPuzzle.stage}
-            </span>
-            <span className="text-white text-shadow font-black">
-              {completed.length >= PUZZLES.length ? "SAVED! PLAY AGAIN" : "PLAY NEXT DAY"}
-            </span>
+            <h2 className="font-serif-editorial text-3xl md:text-4xl font-black text-[#F7F0E3]">
+              Let Daadi Walk You In
+            </h2>
+            <p className="text-sm md:text-base text-[#F7F0E3]/80">
+              No PowerPoint slides, no complex formulas. Just an honest cup of cutting chai and lessons that stick for a lifetime.
+            </p>
           </div>
-          <span className="text-2xl group-hover:scale-125 transition-transform">🧩</span>
-        </button>
+
+          <DaadiDialogue onEnterGame={handleEnterGame} />
+        </div>
+      </section>
+
+      {/* 4. SECTION B: "LIFE IS FULL OF MONEY DECISIONS" (Interactive Mini-Dilemma Cards) */}
+      <section
+        id="everyday-decisions"
+        className="py-14 md:py-20 px-4 md:px-8 bg-[#23150b] border-y border-[#C87955]/20"
+      >
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center max-w-3xl mx-auto mb-10 space-y-2.5">
+            <span className="text-xs font-bold uppercase tracking-widest text-[#C87955]">
+              Everyday Indian Dilemmas
+            </span>
+            <h2 className="font-serif-editorial text-3xl md:text-5xl font-black text-[#F7F0E3]">
+              &ldquo;Life is full of money decisions.&rdquo;
+            </h2>
+            <p className="text-sm md:text-base text-[#F7F0E3]/80 leading-relaxed font-sans-cafe">
+              Before you make choices with your hard-earned salary, test your instincts here. Pick an option below to reveal the real trade-off:
+            </p>
+          </div>
+
+          <DecisionCards />
+        </div>
+      </section>
+
+      {/* 5. SECTION C: "LEARN BY PLAYING, NOT MEMORISING" (Philosophy Pillars) */}
+      <section
+        id="how-it-works"
+        className="py-14 md:py-20 px-4 md:px-8 bg-[#2c1a0e]"
+      >
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center max-w-3xl mx-auto mb-12 space-y-2.5">
+            <span className="text-xs font-bold uppercase tracking-widest text-[#E7B965]">
+              The Exposure Philosophy
+            </span>
+            <h2 className="font-serif-editorial text-3xl md:text-5xl font-black text-[#F7F0E3]">
+              Learn by playing, not memorising.
+            </h2>
+            <p className="text-sm md:text-base text-[#F7F0E3]/80 leading-relaxed">
+              Why do finance courses fail? Because they teach you formulas instead of training your intuition. In Exposure, you learn the way real entrepreneurs do:
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+            {/* Pillar 1 */}
+            <div className="rounded-3xl bg-[#38251E] border-2 border-[#C87955]/30 p-6 md:p-7 shadow-lg flex flex-col justify-between hover:border-[#C87955] transition-colors">
+              <div>
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#C87955]/20 text-[#E7B965] text-2xl mb-4">
+                  1️⃣
+                </div>
+                <h3 className="font-serif-editorial text-xl font-bold text-[#F7F0E3] mb-2">
+                  Make a decision.
+                </h3>
+                <p className="text-xs md:text-sm text-[#F7F0E3]/80 leading-relaxed font-sans-cafe">
+                  Face realistic situations that mirror everyday business and life choices — from supplier cash discounts to sudden equipment breakdowns.
+                </p>
+              </div>
+              <div className="mt-4 pt-3 border-t border-[#C87955]/20 text-[11px] font-bold text-[#E7B965]">
+                Real trade-offs • Zero fluff
+              </div>
+            </div>
+
+            {/* Pillar 2 */}
+            <div className="rounded-3xl bg-[#38251E] border-2 border-[#C87955]/30 p-6 md:p-7 shadow-lg flex flex-col justify-between hover:border-[#C87955] transition-colors">
+              <div>
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#89977B]/20 text-[#89977B] text-2xl mb-4">
+                  2️⃣
+                </div>
+                <h3 className="font-serif-editorial text-xl font-bold text-[#F7F0E3] mb-2">
+                  See what happens.
+                </h3>
+                <p className="text-xs md:text-sm text-[#F7F0E3]/80 leading-relaxed font-sans-cafe">
+                  Watch your choices instantly update your live Company Books ledger. If you spend all your cash before rent day, you see the consequences immediately.
+                </p>
+              </div>
+              <div className="mt-4 pt-3 border-t border-[#C87955]/20 text-[11px] font-bold text-[#89977B]">
+                Live balance sheet feedback
+              </div>
+            </div>
+
+            {/* Pillar 3 */}
+            <div className="rounded-3xl bg-[#38251E] border-2 border-[#C87955]/30 p-6 md:p-7 shadow-lg flex flex-col justify-between hover:border-[#C87955] transition-colors">
+              <div>
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E7B965]/20 text-[#E7B965] text-2xl mb-4">
+                  3️⃣
+                </div>
+                <h3 className="font-serif-editorial text-xl font-bold text-[#F7F0E3] mb-2">
+                  Get better with practice.
+                </h3>
+                <p className="text-xs md:text-sm text-[#F7F0E3]/80 leading-relaxed font-sans-cafe">
+                  Transform a crumbling café into a thriving empire over 10 days. By the end, you intuitively understand why Profit ≠ Cash in the Bank.
+                </p>
+              </div>
+              <div className="mt-4 pt-3 border-t border-[#C87955]/20 text-[11px] font-bold text-[#E7B965]">
+                Muscle memory for your wallet
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 6. SECTION D: "YOUR TABLE IS READY" (Grand Invitation to Play) */}
+      <section
+        id="your-table"
+        className="py-16 md:py-24 px-4 md:px-8 bg-gradient-to-t from-[#1d1109] via-[#38251E] to-[#2c1a0e] relative overflow-hidden"
+      >
+        <div className="max-w-4xl mx-auto text-center space-y-6 relative z-10">
+          
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#E7B965]/40 bg-[#38251E] px-4 py-1 text-xs font-bold uppercase tracking-wider text-[#E7B965]">
+            <span>☕ YOUR TABLE IS READY</span>
+          </div>
+
+          <h2 className="font-serif-editorial text-4xl sm:text-5xl md:text-6xl font-black text-[#F7F0E3] tracking-tight leading-tight">
+            &ldquo;Your money story starts here.&rdquo;
+          </h2>
+
+          <p className="text-base sm:text-lg md:text-xl text-[#F7F0E3]/90 max-w-2xl mx-auto leading-relaxed font-sans-cafe">
+            Pull up a chair. Make a few decisions. Learn something useful. And maybe discover that you&apos;re much better with money than you thought.
+          </p>
+
+          {/* 10 In-Game Day Preview Pills */}
+          <div className="pt-2 pb-4">
+            <span className="text-xs font-bold uppercase tracking-widest text-[#C87955] block mb-3">
+              10 Levels of Hands-on Business Finance
+            </span>
+            <div className="flex flex-wrap justify-center gap-2 max-w-2xl mx-auto">
+              {[
+                "Day 1: Stocking Pantry",
+                "Day 2: Pricing Cappuccinos",
+                "Day 3: Supplier Discounts",
+                "Day 4: Tech Park Catering",
+                "Day 5: Expiring Pastries",
+                "Day 6: Collecting Invoices",
+                "Day 7: Machine Upgrade",
+                "Day 8: Rainy Day Fixed Rent",
+                "Day 9: Daily Break-Even",
+                "Day 10: Profit vs. Cash Audit",
+              ].map((pill, i) => (
+                <span
+                  key={i}
+                  className="rounded-full bg-[#1d1109]/80 border border-[#C87955]/30 px-3 py-1 text-[11px] font-semibold text-[#F7F0E3]/90"
+                >
+                  {pill}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          {/* Final Call to Action */}
+          <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-4">
+            <button
+              onClick={handleEnterGame}
+              className="w-full sm:w-auto px-10 py-5 rounded-2xl bg-gradient-to-r from-[#C87955] to-[#A85B38] hover:from-[#A85B38] hover:to-[#894425] text-white font-serif-editorial text-xl font-bold shadow-[0_12px_30px_rgba(200,121,85,0.5)] hover:scale-105 transition-all flex items-center justify-center gap-3 border-2 border-[#E7B965]/50"
+            >
+              <span>Enter Exposure</span>
+              <span className="text-2xl">☕</span>
+            </button>
+          </div>
+
+          <p className="text-xs text-[#E7B965] font-sans-cafe font-medium">
+            100% free to play • No login required • Runs in your browser
+          </p>
+
+        </div>
+      </section>
+
+      {/* 7. SECTION E: A WARM FOOTER */}
+      <footer className="bg-[#1a0f08] border-t border-[#38251E] px-4 md:px-8 py-10 text-[#F7F0E3]/80">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+          
+          {/* Brand & Mission */}
+          <div className="md:col-span-6 space-y-3">
+            <div className="flex items-center gap-2">
+              <span className="text-2xl">☕</span>
+              <span className="font-serif-editorial text-2xl font-black text-[#F7F0E3]">
+                EXPOSURE
+              </span>
+            </div>
+            <p className="font-serif-editorial italic text-base text-[#E7B965]">
+              &ldquo;Come in, beta. Let&apos;s talk about money.&rdquo;
+            </p>
+            <p className="text-xs text-[#F7F0E3]/70 font-sans-cafe max-w-md leading-relaxed">
+              Exposure is an interactive financial literacy game disguised as a cozy Indian café. We believe learning to manage money shouldn&apos;t feel like a lecture — it should feel like sitting down with family over a steaming glass of chai.
+            </p>
+          </div>
+
+          {/* Navigation Links */}
+          <div className="md:col-span-3 space-y-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#C87955]">
+              Navigation
+            </span>
+            <ul className="space-y-1.5 text-xs text-[#F7F0E3]/80">
+              <li>
+                <button onClick={handleEnterGame} className="hover:text-[#E7B965] transition-colors">
+                  Enter the Café (Play Game)
+                </button>
+              </li>
+              <li>
+                <button onClick={handleScrollToDaadi} className="hover:text-[#E7B965] transition-colors">
+                  Meet Daadi
+                </button>
+              </li>
+              <li>
+                <a href="#everyday-decisions" className="hover:text-[#E7B965] transition-colors">
+                  Everyday Money Dilemmas
+                </a>
+              </li>
+              <li>
+                <a href="#how-it-works" className="hover:text-[#E7B965] transition-colors">
+                  How Exposure Works
+                </a>
+              </li>
+              <li>
+                <Link href="/play" className="hover:text-[#E7B965] transition-colors">
+                  Direct Game URL (/play)
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Educational Note */}
+          <div className="md:col-span-3 space-y-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#89977B]">
+              Learning Guarantee
+            </span>
+            <p className="text-xs text-[#F7F0E3]/70 leading-relaxed font-sans-cafe">
+              Crafted for anyone who ever wondered where their paycheck disappeared. No sponsored financial products, no jargon, no bad advice.
+            </p>
+            <div className="pt-2 text-[10px] text-[#F7F0E3]/40">
+              © 2026 Exposure. Made with love, chai, and good hisaab-kitaab.
+            </div>
+          </div>
+
+        </div>
       </footer>
 
-      {/* MODALS */}
-
-      {/* 1. First-Entry Onboarding Modal */}
-      {showOnboarding && (
-        <OnboardingModal onStart={handleStartFirstDay} />
-      )}
-
-      {/* 2. Puzzle Dilemma Challenge Modal */}
-      {current && (
-        <PuzzleModal
-          puzzle={current}
-          feedback={feedback}
-          selected={selected}
-          recentDelta={recentDelta}
-          isAlreadyCompleted={completed.includes(current.renovation)}
-          onChoose={choose}
-          onClose={() => setCurrent(null)}
-          onContinue={handleContinueFromPuzzle}
-        />
-      )}
-
-      {/* 3. Decor Selector Reward Modal */}
-      {showDecorSelector && (
-        <DecorSelectorModal
-          renovationName={showDecorSelector}
-          onSelectDecor={handleSelectDecor}
-        />
-      )}
-
-      {/* 4. Task Journal Notebook Modal */}
-      {showJournal && (
-        <TaskJournalModal
-          completed={completed}
-          decorChoices={decorChoices}
-          puzzles={PUZZLES}
-          stars={metrics.stars}
-          onClose={() => setShowJournal(false)}
-          onStartPuzzle={(puzzleInfo) => {
-            setShowJournal(false);
-            const found = PUZZLES.find((p) => p.renovation === puzzleInfo.renovation);
-            if (found) openPuzzle(found);
-          }}
-        />
-      )}
-
-      {/* 5. 5-Stage Progression Roadmap Modal */}
-      {showProgressionMap && (
-        <ProgressionMapModal
-          currentLevel={nextPuzzle.level}
-          completedCount={completed.length}
-          onClose={() => setShowProgressionMap(false)}
-          onOpenMarketTimeMachine={() => {
-            setShowProgressionMap(false);
-            setShowMarketTimeMachine(true);
-          }}
-        />
-      )}
-
-      {/* 6. Dot-Com Bubble Market Time Machine Simulation Modal */}
-      {showMarketTimeMachine && (
-        <MarketTimeMachineModal
-          onClose={() => setShowMarketTimeMachine(false)}
-        />
-      )}
-    </main>
-  );
-}
-
-function PuzzleModal({
-  puzzle,
-  feedback,
-  selected,
-  recentDelta,
-  isAlreadyCompleted,
-  onChoose,
-  onClose,
-  onContinue,
-}: {
-  puzzle: Puzzle;
-  feedback: string | null;
-  selected: string | null;
-  recentDelta: Partial<Record<keyof BusinessMetrics, number>> | null;
-  isAlreadyCompleted: boolean;
-  onChoose: (option: Puzzle["options"][number]) => void;
-  onClose: () => void;
-  onContinue: () => void;
-}) {
-  const selectedObj = puzzle.options.find((o) => o.label === selected);
-  const success = Boolean(selectedObj?.correct);
-
-  const sharmaExpression: Expression = !selected
-    ? "thinking"
-    : success
-    ? "excited"
-    : "worried";
-
-  return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 md:p-4 backdrop-blur-md"
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <div className="wood-panel animate-modal-pop max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl p-5 md:p-7 text-amber-50 shadow-2xl relative border-4 border-amber-900">
-        
-        {/* Header */}
-        <div className="flex items-start justify-between border-b-2 border-amber-900/80 pb-3 mb-4">
-          <div>
-            <div className="mb-1.5 inline-flex items-center gap-2 rounded-full border border-amber-500/50 bg-amber-950 px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider text-amber-300">
-              <span>Day {puzzle.level}</span>
-              <span>•</span>
-              <span>Stage {puzzle.stage}: {puzzle.conceptTag}</span>
-            </div>
-            <h2 className="font-heading text-xl md:text-2xl font-black text-amber-100 tracking-tight">
-              {puzzle.title}
-            </h2>
-          </div>
-          <button
-            onClick={() => {
-              sounds.playPop();
-              onClose();
-            }}
-            className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-amber-800 bg-amber-950 text-lg text-amber-200 hover:bg-amber-900 hover:text-white"
-          >
-            ✕
-          </button>
-        </div>
-
-        <div className="space-y-4">
-          {/* Mr. Sharma Story Speech Bubble */}
-          <MrSharmaAvatar
-            expression={sharmaExpression}
-            size={80}
-            speechBubble={puzzle.story}
-            subtitle="Café Owner"
-          />
-
-          {/* Question Box */}
-          <div className="rounded-2xl border-2 border-amber-800 bg-amber-950/70 p-4">
-            <div className="font-heading text-sm md:text-base font-extrabold text-amber-100 mb-3">
-              ❓ {puzzle.question}
-            </div>
-
-            {/* Answer Options */}
-            <div className="space-y-2.5">
-              {puzzle.options.map((option) => {
-                const isSelected = selected === option.label;
-                const isCorrect = Boolean(option.correct);
-
-                let buttonClass =
-                  "border-amber-900/80 bg-amber-950/50 text-amber-100 hover:border-amber-500 hover:bg-amber-900/80";
-
-                if (isSelected && isCorrect) {
-                  buttonClass =
-                    "border-emerald-500 bg-emerald-950 text-emerald-100 shadow-[0_0_15px_rgba(16,185,129,0.4)]";
-                } else if (isSelected && !isCorrect) {
-                  buttonClass =
-                    "border-red-600 bg-red-950 text-red-100 shadow-[0_0_15px_rgba(239,68,68,0.4)]";
-                }
-
-                return (
-                  <button
-                    key={option.label}
-                    onClick={() => onChoose(option)}
-                    className={`group w-full rounded-2xl border-3 p-3.5 text-left font-semibold transition-all flex items-start gap-3 ${buttonClass}`}
-                  >
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-900 border border-amber-600 font-heading font-black text-amber-100 text-xs shadow mt-0.5">
-                      {option.label}
-                    </span>
-                    <span className="text-xs md:text-sm leading-snug">
-                      {option.text}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Immediate Educational Feedback Banner */}
-          {feedback && (
-            <div
-              className={`rounded-2xl border-3 p-4 animate-modal-pop ${
-                success
-                  ? "border-emerald-600 bg-emerald-950/90 text-emerald-100"
-                  : "border-red-700 bg-red-950/90 text-red-100"
-              }`}
-            >
-              <div className="font-heading font-extrabold text-sm md:text-base mb-1 flex items-center gap-2">
-                <span>{success ? "⭐ INSIGHT EARNED!" : "🤔 MR. SHARMA ADVISES:"}</span>
-              </div>
-              <p className="text-xs md:text-sm leading-relaxed">{feedback}</p>
-
-              {success && (
-                <div className="mt-3 pt-3 border-t border-emerald-800/80 space-y-2">
-                  {/* Real Balance Sheet Movement Pill */}
-                  <div className="rounded-xl bg-black/40 border border-emerald-500/40 p-2 flex flex-wrap items-center justify-between gap-1 text-[11px] font-bold text-amber-200">
-                    <span className="text-emerald-300 font-black">⚡ BALANCE SHEET MOVEMENT:</span>
-                    <div className="flex gap-2">
-                      {puzzle.reward.cash ? <span className={puzzle.reward.cash > 0 ? "text-emerald-300" : "text-rose-300"}>Cash {puzzle.reward.cash > 0 ? "+" : ""}{formatINR(puzzle.reward.cash)}</span> : null}
-                      {puzzle.reward.inventory ? <span className={puzzle.reward.inventory > 0 ? "text-amber-300" : "text-rose-300"}>Stock {puzzle.reward.inventory > 0 ? "+" : ""}{formatINR(puzzle.reward.inventory)}</span> : null}
-                      {puzzle.reward.receivables ? <span className="text-sky-300">Receivables +{formatINR(puzzle.reward.receivables)}</span> : null}
-                      {puzzle.reward.payables ? <span className={puzzle.reward.payables > 0 ? "text-rose-300" : "text-emerald-300"}>Payables {puzzle.reward.payables > 0 ? "+" : ""}{formatINR(puzzle.reward.payables)}</span> : null}
-                      {puzzle.reward.profit ? <span className={puzzle.reward.profit > 0 ? "text-purple-300" : "text-red-300"}>Profit {puzzle.reward.profit > 0 ? "+" : ""}{formatINR(puzzle.reward.profit)}</span> : null}
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-heading font-black uppercase tracking-wider text-emerald-300">
-                    <div className="flex items-center gap-1.5">
-                      <span>+1 INSIGHT STAR</span>
-                      <span>•</span>
-                      <span>{puzzle.renovation} RESTORED IN CAFÉ!</span>
-                    </div>
-                    {isAlreadyCompleted && (
-                      <span className="text-[10px] text-amber-300 font-bold lowercase italic">
-                        (Completed previously)
-                      </span>
-                    )}
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Footer Controls */}
-          <div className="flex items-center justify-between border-t border-amber-900/80 pt-3">
-            <span className="text-[11px] text-amber-300/70 font-semibold hidden sm:inline">
-              Learn finance by running a business — not by memorising definitions.
-            </span>
-
-            {feedback && success ? (
-              <button
-                onClick={onContinue}
-                className="btn-gs-green font-heading px-5 py-2.5 text-sm md:text-base font-extrabold uppercase tracking-wider rounded-xl flex items-center gap-2 shadow-lg ml-auto"
-              >
-                <span>CHOOSE DECORATION STYLE</span>
-                <span>✨</span>
-              </button>
-            ) : (
-              <button
-                onClick={onClose}
-                className="btn-gs-blue font-heading px-4 py-2 text-xs md:text-sm font-bold rounded-xl ml-auto"
-              >
-                CLOSE
-              </button>
-            )}
-          </div>
-
-        </div>
-      </div>
     </div>
   );
 }

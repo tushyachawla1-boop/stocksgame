@@ -3,6 +3,20 @@
 :root {
   --font-fredoka: 'Fredoka', cursive, sans-serif;
   --font-nunito: 'Nunito', sans-serif;
+  --font-fraunces: 'Fraunces', Georgia, serif;
+  --font-jakarta: 'Plus Jakarta Sans', sans-serif;
+
+  /* Exposure Café Palette */
+  --color-espresso: #38251E;
+  --color-cream: #F7F0E3;
+  --color-cream-light: #FDFAF4;
+  --color-terracotta: #C87955;
+  --color-terracotta-dark: #A85B38;
+  --color-sage: #89977B;
+  --color-sage-light: #DEE4D8;
+  --color-gold: #E7B965;
+  --color-gold-dark: #C6943C;
+  --color-darktext: #29231F;
 
   /* Gardenscapes Palette */
   --gs-green-light: #62d84e;
@@ -37,6 +51,33 @@ html, body {
     linear-gradient(to bottom, #1d1109, #2e1a0f 40%, #1a0f08);
   color: #2c1d11;
   overflow-x: hidden;
+}
+
+.font-serif-editorial {
+  font-family: var(--font-fraunces), 'Playfair Display', Georgia, serif;
+}
+
+.font-sans-cafe {
+  font-family: var(--font-jakarta), var(--font-nunito), sans-serif;
+}
+
+@keyframes steamDrift {
+  0% { transform: translateY(0) scaleX(1); opacity: 0; }
+  25% { opacity: 0.7; }
+  50% { transform: translateY(-14px) scaleX(1.15) rotate(2deg); opacity: 0.5; }
+  75% { transform: translateY(-28px) scaleX(1.3) rotate(-2deg); opacity: 0.25; }
+  100% { transform: translateY(-42px) scaleX(1.5); opacity: 0; }
+}
+.animate-steam {
+  animation: steamDrift 3.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes gentlePulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.02); }
+}
+.animate-gentle-pulse {
+  animation: gentlePulse 3s ease-in-out infinite;
 }
 
 h1, h2, h3, h4, .font-heading {
