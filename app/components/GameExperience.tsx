@@ -344,9 +344,10 @@ export const DEFAULT_METRICS: BusinessMetrics = {
 
 interface GameExperienceProps {
   onBackToLanding?: () => void;
+  onReplayPrologue?: () => void;
 }
 
-export default function GameExperience({ onBackToLanding }: GameExperienceProps) {
+export default function GameExperience({ onBackToLanding, onReplayPrologue }: GameExperienceProps) {
   const [metrics, setMetrics] = useState<BusinessMetrics>(DEFAULT_METRICS);
   const [completed, setCompleted] = useState<string[]>([]);
   const [decorChoices, setDecorChoices] = useState<Record<string, DecorChoice>>({});
@@ -517,24 +518,37 @@ export default function GameExperience({ onBackToLanding }: GameExperienceProps)
       <ConfettiEffect active={confettiActive} onComplete={() => setConfettiActive(false)} />
 
       {/* TOP NAVIGATION LINK TO EXPOSURE LANDING / DAADI */}
-      <div className="flex items-center justify-between mb-2 px-1">
-        {onBackToLanding ? (
-          <button
-            onClick={onBackToLanding}
-            className="inline-flex items-center gap-2 rounded-xl bg-amber-950/80 hover:bg-amber-900 border border-amber-700/70 px-3.5 py-1.5 text-xs font-bold text-amber-200 transition-all shadow hover:scale-102"
-          >
-            <span>←</span>
-            <span>Back to Café Entrance / Meet Daadi</span>
-          </button>
-        ) : (
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 rounded-xl bg-amber-950/80 hover:bg-amber-900 border border-amber-700/70 px-3.5 py-1.5 text-xs font-bold text-amber-200 transition-all shadow hover:scale-102"
-          >
-            <span>←</span>
-            <span>Back to Café Entrance / Meet Daadi</span>
-          </Link>
-        )}
+      <div className="flex items-center justify-between mb-2 px-1 gap-2 flex-wrap">
+        <div className="flex items-center gap-2">
+          {onReplayPrologue && (
+            <button
+              onClick={onReplayPrologue}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#C87955] to-[#A85B38] hover:scale-102 border border-[#E7B965]/50 px-3 py-1.5 text-xs font-bold text-white transition-all shadow"
+            >
+              <span>👵🏽</span>
+              <span>Replay Story Prologue</span>
+            </button>
+          )}
+
+          {onBackToLanding ? (
+            <button
+              onClick={onBackToLanding}
+              className="inline-flex items-center gap-2 rounded-xl bg-amber-950/80 hover:bg-amber-900 border border-amber-700/70 px-3.5 py-1.5 text-xs font-bold text-amber-200 transition-all shadow hover:scale-102"
+            >
+              <span>←</span>
+              <span>Back to Café Entrance</span>
+            </button>
+          ) : (
+            <Link
+              href="/"
+              className="inline-flex items-center gap-2 rounded-xl bg-amber-950/80 hover:bg-amber-900 border border-amber-700/70 px-3.5 py-1.5 text-xs font-bold text-amber-200 transition-all shadow hover:scale-102"
+            >
+              <span>←</span>
+              <span>Back to Café Entrance</span>
+            </Link>
+          )}
+        </div>
+
         <div className="flex items-center gap-2 text-[11px] font-semibold text-amber-300/80">
           <span className="hidden sm:inline">Playing at Sharma&apos;s Café</span>
           <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
