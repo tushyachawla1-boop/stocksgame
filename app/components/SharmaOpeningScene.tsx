@@ -26,64 +26,109 @@ export default function SharmaOpeningScene({ onStartGame }: SharmaOpeningScenePr
   const [muted, setMuted] = useState<boolean>(false);
   const speechRef = useRef<SpeechSynthesisUtterance | null>(null);
 
+  const audioFileRef = useRef<HTMLAudioElement | null>(null);
+
   // Check speech synthesis support on mount
   useEffect(() => {
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+    if (typeof window !== "undefined") {
       setVoiceAvailable(true);
+      // Preload pre-recorded audio if available
+      try {
+        const audio = new Audio("/daadi_welcome.mp3");
+        audio.preload = "auto";
+        audio.onended = () => setIsSpeaking(false);
+        audioFileRef.current = audio;
+      } catch {
+        // ignore
+      }
     }
     setMuted(sounds.isMuted());
   }, []);
 
-  // Cleanup speech synthesis on unmount
+  // Cleanup audio & speech synthesis on unmount
   useEffect(() => {
     return () => {
+      if (audioFileRef.current) {
+        audioFileRef.current.pause();
+      }
       if (typeof window !== "undefined" && "speechSynthesis" in window) {
         window.speechSynthesis.cancel();
       }
     };
   }, []);
 
-  function toggleVoiceNarration() {
+  function playSpeechSynthesisFallback() {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(DAADI_DIALOGUE.fullSpeechText);
+    speechRef.current = utterance;
+
+    const voices = window.speechSynthesis.getVoices();
+    const indianFemaleVoice =
+      voices.find(
+        (v) =>
+          (v.lang.includes("en-IN") || v.lang.includes("hi-IN")) &&
+          (v.name.toLowerCase().includes("female") ||
+            v.name.toLowerCase().includes("neerja") ||
+            v.name.toLowerCase().includes("aditi") ||
+            v.name.toLowerCase().includes("veena"))
+      ) ||
+      voices.find((v) => v.lang.includes("en-IN")) ||
+      voices.find((v) => v.name.toLowerCase().includes("female"));
+
+    if (indianFemaleVoice) {
+      utterance.voice = indianFemaleVoice;
+    }
+
+    utterance.rate = 0.92;
+    utterance.pitch = 1.05;
+
+    utterance.onstart = () => setIsSpeaking(true);
+    utterance.onend = () => setIsSpeaking(false);
+    utterance.onerror = () => setIsSpeaking(false);
+
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function toggleVoiceNarration() {
+    if (typeof window === "undefined") return;
 
     if (isSpeaking) {
-      window.speechSynthesis.cancel();
-      setIsSpeaking(false);
-    } else {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(DAADI_DIALOGUE.fullSpeechText);
-      speechRef.current = utterance;
-
-      const voices = window.speechSynthesis.getVoices();
-      const indianFemaleVoice =
-        voices.find(
-          (v) =>
-            (v.lang.includes("en-IN") || v.lang.includes("hi-IN")) &&
-            (v.name.toLowerCase().includes("female") ||
-              v.name.toLowerCase().includes("neerja") ||
-              v.name.toLowerCase().includes("aditi") ||
-              v.name.toLowerCase().includes("veena"))
-        ) ||
-        voices.find((v) => v.lang.includes("en-IN")) ||
-        voices.find((v) => v.name.toLowerCase().includes("female"));
-
-      if (indianFemaleVoice) {
-        utterance.voice = indianFemaleVoice;
+      if (audioFileRef.current) {
+        audioFileRef.current.pause();
       }
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      setIsSpeaking(false);
+      return;
+    }
 
-      utterance.rate = 0.92;
-      utterance.pitch = 1.05;
+    // 1. Try playing pre-recorded audio file first
+    if (audioFileRef.current) {
+      audioFileRef.current.currentTime = 0;
+      const playPromise = audioFileRef.current.play();
 
-      utterance.onstart = () => setIsSpeaking(true);
-      utterance.onend = () => setIsSpeaking(false);
-      utterance.onerror = () => setIsSpeaking(false);
-
-      window.speechSynthesis.speak(utterance);
+      if (playPromise !== undefined) {
+        playPromise
+          .then(() => {
+            setIsSpeaking(true);
+          })
+          .catch(() => {
+            // Pre-recorded audio not found or blocked -> fallback to speech synthesis
+            playSpeechSynthesisFallback();
+          });
+      }
+    } else {
+      playSpeechSynthesisFallback();
     }
   }
 
   function handlePlayClick() {
     sounds.playStarChime();
+    if (audioFileRef.current) {
+      audioFileRef.current.pause();
+    }
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       window.speechSynthesis.cancel();
     }
