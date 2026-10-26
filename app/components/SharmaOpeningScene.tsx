@@ -34,7 +34,9 @@ export default function SharmaOpeningScene({ onStartGame }: SharmaOpeningScenePr
       setVoiceAvailable(true);
       // Preload pre-recorded audio if available
       try {
-        const audio = new Audio("/daadi_welcome.mp3");
+        const audio = new Audio();
+        const canPlayM4a = audio.canPlayType("audio/mp4; codecs=mp4a.40.2") || audio.canPlayType("audio/x-m4a");
+        audio.src = canPlayM4a ? "/daadi_welcome.m4a" : "/daadi_welcome.mp3";
         audio.preload = "auto";
         audio.onended = () => setIsSpeaking(false);
         audioFileRef.current = audio;
