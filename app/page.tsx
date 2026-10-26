@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import StoryPrologue from "./components/StoryPrologue";
+import SharmaOpeningScene from "./components/SharmaOpeningScene";
 import GameExperience from "./components/GameExperience";
 
 export default function Home() {
@@ -20,18 +20,11 @@ export default function Home() {
     }
   }, []);
 
-  function handleCompletePrologue() {
-    if (typeof window !== "undefined") {
-      try {
-        localStorage.setItem("exposure_prologue_seen", "true");
-      } catch {
-        // ignore
-      }
-    }
+  function handleStartGame() {
     setInGame(true);
   }
 
-  function handleReplayPrologue() {
+  function handleRevisitOpening() {
     setInGame(false);
   }
 
@@ -50,12 +43,12 @@ export default function Home() {
   if (inGame) {
     return (
       <GameExperience
-        onReplayPrologue={handleReplayPrologue}
-        onBackToLanding={handleReplayPrologue}
+        onReplayPrologue={handleRevisitOpening}
+        onBackToLanding={handleRevisitOpening}
       />
     );
   }
 
-  // Pure story-driven prologue experience
-  return <StoryPrologue onComplete={handleCompletePrologue} />;
+  // Single-screen, immersive opening scene with Daadi and "Let's Play!"
+  return <SharmaOpeningScene onStartGame={handleStartGame} />;
 }
