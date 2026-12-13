@@ -780,6 +780,7 @@ export default function GameExperience({ onBackToLanding, onReplayPrologue }: Ga
           decorChoices={decorChoices}
           puzzles={PUZZLES}
           stars={metrics.stars}
+          onReset={resetGame}
           onClose={() => setShowJournal(false)}
           onStartPuzzle={(puzzleInfo) => {
             setShowJournal(false);

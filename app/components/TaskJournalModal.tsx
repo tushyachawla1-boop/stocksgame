@@ -18,6 +18,7 @@ interface TaskJournalModalProps {
   stars: number;
   onClose: () => void;
   onStartPuzzle: (puzzle: PuzzleInfo) => void;
+  onReset: () => void;
 }
 
 export default function TaskJournalModal({
@@ -27,7 +28,10 @@ export default function TaskJournalModal({
   stars,
   onClose,
   onStartPuzzle,
+  onReset,
 }: TaskJournalModalProps) {
+  // Two taps, so progress is not wiped by accident
+  const [confirmReset, setConfirmReset] = React.useState(false);
   const progressPct = Math.min(100, Math.round((completed.length / 10) * 100));
 
   return (
@@ -149,6 +153,13 @@ export default function TaskJournalModal({
         <div className="mt-4 pt-3 border-t border-amber-900/80 text-center text-xs text-amber-300/70">
           💡 Solve financial puzzles to earn Insight Stars and rebuild Sharma&apos;s Café!
         </div>
+
+        <button
+          onClick={() => (confirmReset ? onReset() : setConfirmReset(true))}
+          className={`mt-3 w-full shrink-0 rounded-xl border-2 py-3 text-sm font-bold ${confirmReset ? "border-red-500 bg-red-900 text-white" : "border-amber-800 bg-amber-950 text-amber-200"}`}
+        >
+          {confirmReset ? "Tap again to erase all progress" : "Reset progress"}
+        </button>
 
       </div>
     </div>
