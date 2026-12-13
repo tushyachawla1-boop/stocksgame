@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { DecorChoice, DECOR_OPTIONS } from "./DecorSelectorModal";
 import { sounds } from "./SoundManager";
 
@@ -62,9 +62,22 @@ export default function CafeScene({
   // Find next active renovation to highlight with a bouncing priority halo
   const nextHotspot = HOTSPOTS.find((h) => !completed.includes(h.renovationName)) || HOTSPOTS[0];
 
+  // On phones, pan the café so the next task is in view
+  const stageRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const x = (parseFloat(nextHotspot.left) / 100) * el.scrollWidth - el.clientWidth / 2;
+    el.scrollTo({ left: x, behavior: "smooth" });
+  }, [nextHotspot.left]);
+
   return (
-    <div className="relative w-full aspect-[16/9] min-h-[460px] md:min-h-[560px] rounded-3xl overflow-hidden border-4 border-amber-950 shadow-2xl select-none bg-stone-900 group">
+    <div className="relative w-full aspect-[16/9] min-h-[440px] md:min-h-[560px] rounded-3xl overflow-hidden border-4 border-amber-950 shadow-2xl select-none bg-stone-900 group">
       
+      {/* Swipeable stage: keeps the artwork's own shape so hotspots stay on their objects on narrow screens */}
+      <div ref={stageRef} className="absolute inset-0 overflow-x-auto overflow-y-hidden overscroll-x-contain">
+      <div className="relative h-full min-w-full aspect-[1376/768]">
+
       {/* 1. BASE LAYER: RUN-DOWN / BROKEN CAFÉ */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
@@ -329,6 +342,9 @@ export default function CafeScene({
           </div>
         );
       })}
+
+      </div>
+      </div>
 
       {/* 5. TOP HUD: RESTORATION PROGRESS & BEFORE/AFTER PEEK SWITCH */}
       <div className="absolute top-3 inset-x-3 z-30 flex items-center justify-between pointer-events-none">

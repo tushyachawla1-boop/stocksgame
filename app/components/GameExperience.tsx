@@ -513,7 +513,7 @@ export default function GameExperience({ onBackToLanding, onReplayPrologue }: Ga
   }
 
   return (
-    <main className="min-h-screen px-3 py-3 md:px-6 md:py-5 max-w-7xl mx-auto flex flex-col justify-between">
+    <main className="min-h-dvh px-3 py-3 md:px-6 md:py-5 max-w-7xl mx-auto flex flex-col justify-between">
       {/* Confetti celebration burst */}
       <ConfettiEffect active={confettiActive} onComplete={() => setConfettiActive(false)} />
 
@@ -576,7 +576,7 @@ export default function GameExperience({ onBackToLanding, onReplayPrologue }: Ga
                 Financial Simulation
               </span>
             </div>
-            <p className="text-[11px] md:text-xs text-amber-200/90 font-medium">
+            <p className="hidden sm:block text-[11px] md:text-xs text-amber-200/90 font-medium">
               Restore a company. Master its finances. Understand the stock market.
             </p>
           </div>
@@ -633,7 +633,7 @@ export default function GameExperience({ onBackToLanding, onReplayPrologue }: Ga
       </header>
 
       {/* PERSISTENT COMPANY BOOKS (BALANCE SHEET & WORKING CAPITAL) */}
-      <section className="mb-3">
+      <section className="mb-3 order-last mt-3 md:order-none md:mt-0">
         <CompanyBooksPanel
           metrics={metrics}
           recentDelta={recentDelta}
@@ -651,17 +651,18 @@ export default function GameExperience({ onBackToLanding, onReplayPrologue }: Ga
       </section>
 
       {/* BOTTOM ACTION DOCK (Gardenscapes Game Loop) */}
-      <footer className="mt-3 flex items-center justify-between gap-3 bg-amber-950/70 p-3 rounded-3xl border-2 border-amber-900/80 shadow-xl backdrop-blur-md">
+      <footer className="sticky bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-40 md:static mt-3 flex items-center justify-between gap-2 bg-amber-950/95 md:bg-amber-950/70 p-3 rounded-3xl border-2 border-amber-900/80 shadow-xl backdrop-blur-md">
         {/* Bottom Left: Renovation Journal */}
         <button
           onClick={() => {
             sounds.playPop();
             setShowJournal(true);
           }}
-          className="btn-gs-blue font-heading px-4 py-3 md:px-5 md:py-3.5 text-xs md:text-sm font-extrabold rounded-2xl flex items-center gap-2 shadow-lg group relative"
+          className="btn-gs-blue font-heading px-3 py-3 md:px-5 md:py-3.5 text-xs md:text-sm font-extrabold rounded-2xl flex items-center gap-2 shadow-lg group relative"
         >
           <span className="text-xl group-hover:scale-110 transition-transform">📖</span>
-          <span>RENOVATION NOTEBOOK</span>
+          <span className="sm:hidden">NOTEBOOK</span>
+          <span className="hidden sm:inline">RENOVATION NOTEBOOK</span>
           {10 - completed.length > 0 && (
             <span className="flex h-5 w-5 items-center justify-center rounded-full bg-red-500 font-black text-white text-[10px] border-2 border-white animate-pulse">
               {10 - completed.length}
@@ -685,10 +686,10 @@ export default function GameExperience({ onBackToLanding, onReplayPrologue }: Ga
         {/* Bottom Right: Gardenscapes Big Play Button */}
         <button
           onClick={() => openPuzzle()}
-          className="btn-gs-green font-heading px-6 py-3 md:px-8 md:py-3.5 text-sm md:text-lg font-black uppercase tracking-wider rounded-2xl flex items-center gap-3 shadow-2xl group transition-transform hover:scale-103"
+          className="btn-gs-green font-heading whitespace-nowrap min-w-0 px-3 py-3 md:px-8 md:py-3.5 text-xs md:text-lg font-black uppercase md:tracking-wider rounded-2xl flex items-center gap-2 md:gap-3 shadow-2xl group transition-transform hover:scale-103"
         >
           <div className="flex flex-col items-start leading-none">
-            <span className="text-[10px] font-bold text-emerald-100 tracking-widest opacity-90">
+            <span className="text-[10px] font-bold text-emerald-100 md:tracking-widest opacity-90">
               DAY {nextPuzzle.level} • STAGE {nextPuzzle.stage}
             </span>
             <span className="text-white text-shadow font-black">
@@ -802,7 +803,7 @@ function PuzzleModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="wood-panel animate-modal-pop max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl p-5 md:p-7 text-amber-50 shadow-2xl relative border-4 border-amber-900">
+      <div className="wood-panel animate-modal-pop max-h-[92dvh] w-full max-w-2xl overflow-y-auto rounded-3xl p-5 md:p-7 text-amber-50 shadow-2xl relative border-4 border-amber-900">
         
         {/* Header */}
         <div className="flex items-start justify-between border-b-2 border-amber-900/80 pb-3 mb-4">

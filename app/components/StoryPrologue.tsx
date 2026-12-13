@@ -209,7 +209,7 @@ export default function StoryPrologue({ onComplete }: StoryPrologueProps) {
   }
 
   return (
-    <div className="relative h-screen w-full overflow-hidden bg-[#1a0f08] select-none text-[#F7F0E3]">
+    <div className="relative h-dvh w-full overflow-hidden bg-[#1a0f08] select-none text-[#F7F0E3]">
       
       {/* 1. CINEMATIC BACKGROUND LAYERS WITH CROSSFADE */}
       <div className="absolute inset-0 z-0">

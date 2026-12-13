@@ -58,7 +58,7 @@ export default function MarketTimeMachineModal({ onClose }: MarketTimeMachineMod
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="wood-panel animate-modal-pop relative max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl p-5 md:p-8 text-amber-50 shadow-2xl flex flex-col border-4 border-purple-900">
+      <div className="wood-panel animate-modal-pop relative max-h-[92dvh] w-full max-w-2xl overflow-y-auto rounded-3xl p-5 md:p-8 text-amber-50 shadow-2xl flex flex-col border-4 border-purple-900">
         {/* Header */}
         <div className="flex items-center justify-between border-b-2 border-purple-800/80 pb-4 mb-4">
           <div className="flex items-center gap-3">

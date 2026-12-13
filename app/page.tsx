@@ -31,7 +31,7 @@ export default function Home() {
   // Prevent hydration mismatch
   if (!mounted) {
     return (
-      <div className="h-screen w-full bg-[#1a0f08] flex items-center justify-center text-amber-100 font-serif-editorial">
+      <div className="h-dvh w-full bg-[#1a0f08] flex items-center justify-center text-amber-100 font-serif-editorial">
         <div className="flex flex-col items-center gap-3">
           <span className="text-4xl animate-bounce">☕</span>
           <span className="text-lg font-bold tracking-wider">Opening Sharma Café...</span>

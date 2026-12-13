@@ -138,7 +138,7 @@ export default function SharmaOpeningScene({ onStartGame }: SharmaOpeningScenePr
   }
 
   return (
-    <div className="relative h-screen w-full overflow-hidden bg-[#1a0f08] select-none text-[#F7F0E3] flex flex-col justify-between">
+    <div className="relative h-dvh w-full overflow-hidden bg-[#1a0f08] select-none text-[#F7F0E3] flex flex-col justify-between">
       
       {/* 1. FULL-BLEED LIVING CINEMATIC BACKGROUND */}
       <div className="absolute inset-0 z-0">

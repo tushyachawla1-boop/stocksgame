@@ -10,7 +10,7 @@ interface OnboardingModalProps {
 export default function OnboardingModal({ onStart }: OnboardingModalProps) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md">
-      <div className="wood-panel animate-modal-pop relative max-h-[92vh] w-full max-w-lg overflow-hidden rounded-3xl p-6 md:p-8 text-amber-50 shadow-2xl flex flex-col border-4 border-amber-900 text-center">
+      <div className="wood-panel animate-modal-pop relative max-h-[92dvh] w-full max-w-lg overflow-hidden rounded-3xl p-6 md:p-8 text-amber-50 shadow-2xl flex flex-col border-4 border-amber-900 text-center">
         {/* Animated App Icon */}
         <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl border-3 border-amber-400 bg-gradient-to-tr from-amber-500 to-yellow-300 text-4xl shadow-xl animate-float mb-4">
           ☕

@@ -143,7 +143,7 @@ export default function CompanyBooksPanel({
             >
               {/* Card Header */}
               <div className="flex items-center justify-between text-xs text-amber-200/90 font-bold mb-1">
-                <span className="truncate pr-1 text-[11px]">{card.label}</span>
+                <span className="pr-1 text-[11px] leading-tight">{card.label}</span>
                 <span className="text-base">{card.icon}</span>
               </div>
 
@@ -163,7 +163,7 @@ export default function CompanyBooksPanel({
                   <span>{formatINR(card.delta!)}</span>
                 </div>
               ) : (
-                <div className="text-[9px] text-amber-300/70 truncate leading-tight">
+                <div className="text-[10px] text-amber-300/70 leading-tight">
                   {card.hint}
                 </div>
               )}

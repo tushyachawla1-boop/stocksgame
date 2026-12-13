@@ -32,7 +32,7 @@ export default function TaskJournalModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="wood-panel animate-modal-pop relative max-h-[90vh] w-full max-w-2xl overflow-hidden rounded-3xl p-6 md:p-8 text-amber-50 shadow-2xl flex flex-col">
+      <div className="wood-panel animate-modal-pop relative max-h-[90dvh] w-full max-w-2xl overflow-hidden rounded-3xl p-6 md:p-8 text-amber-50 shadow-2xl flex flex-col">
         
         {/* Notebook Spiral Header */}
         <div className="flex items-center justify-between border-b-2 border-amber-900/80 pb-4 mb-4">
