@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import CafeScene from "./CafeScene";
 import MrSharmaAvatar, { Expression } from "./MrSharmaAvatar";
@@ -831,6 +831,13 @@ function PuzzleModal({
   onClose: () => void;
   onContinue: () => void;
 }) {
+  // Bring the result and the Continue button into view after answering
+  const footerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (feedback) footerRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [feedback, selected]);
+
+  const [wasCompleted] = useState(isAlreadyCompleted);
   const selectedObj = puzzle.options.find((o) => o.label === selected);
   const success = Boolean(selectedObj?.correct);
 
@@ -956,7 +963,7 @@ function PuzzleModal({
                       <span>•</span>
                       <span>{puzzle.renovation} RESTORED IN CAFÉ!</span>
                     </div>
-                    {isAlreadyCompleted && (
+                    {wasCompleted && (
                       <span className="text-[10px] text-amber-300 font-bold lowercase italic">
                         (Completed previously)
                       </span>
@@ -968,7 +975,7 @@ function PuzzleModal({
           )}
 
           {/* Footer Controls */}
-          <div className="flex items-center justify-between border-t border-amber-900/80 pt-3">
+          <div ref={footerRef} className="flex items-center justify-between border-t border-amber-900/80 pt-3">
             <span className="text-[11px] text-amber-300/70 font-semibold hidden sm:inline">
               Learn finance by running a business — not by memorising definitions.
             </span>

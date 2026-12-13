@@ -88,7 +88,7 @@ export default function DecorSelectorModal({ renovationName, onSelectDecor }: De
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md">
-      <div className="wood-panel animate-modal-pop w-full max-w-xl overflow-hidden rounded-3xl p-6 md:p-8 text-amber-50">
+      <div className="wood-panel animate-modal-pop w-full max-w-xl max-h-[92dvh] overflow-y-auto rounded-3xl p-6 md:p-8 text-amber-50">
         
         {/* Header */}
         <div className="text-center mb-6">

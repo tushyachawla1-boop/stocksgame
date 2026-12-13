@@ -382,7 +382,7 @@ export default function CafeScene({
 
       {/* 6. GRAND VICTORY BANNER AT 100% */}
       {isVictoryDone && !peekBroken && (
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-40 rounded-full border-3 border-yellow-300 bg-gradient-to-r from-yellow-400 via-amber-300 to-yellow-400 px-6 py-2 font-heading font-black text-sm text-amber-950 shadow-2xl flex items-center gap-2 animate-bounce">
+        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 w-max max-w-[92%] z-40 rounded-full border-3 border-yellow-300 bg-gradient-to-r from-yellow-400 via-amber-300 to-yellow-400 px-6 py-2 font-heading font-black text-sm text-amber-950 shadow-2xl flex items-center gap-2 animate-bounce">
           <span className="text-2xl">🏆</span>
           <span>SHARMA&apos;S CAFÉ IS FULLY SAVED &amp; THRIVING!</span>
           <span className="text-2xl">✨</span>
