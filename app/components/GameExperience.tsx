@@ -363,6 +363,24 @@ export default function GameExperience({ onBackToLanding, onReplayPrologue }: Ga
   const [showMarketTimeMachine, setShowMarketTimeMachine] = useState<boolean>(false);
   const [showOnboarding, setShowOnboarding] = useState<boolean>(false);
 
+  const [showBooks, setShowBooks] = useState<boolean>(false);
+
+  // Phone back button / back swipe closes the open sheet instead of leaving the game
+  const sheetOpen = Boolean(current || showJournal || showProgressionMap || showMarketTimeMachine || showBooks);
+  useEffect(() => {
+    if (!sheetOpen) return;
+    if (!window.history.state?.sheet) window.history.pushState({ ...window.history.state, sheet: true }, "");
+    const close = () => {
+      setCurrent(null);
+      setShowJournal(false);
+      setShowProgressionMap(false);
+      setShowMarketTimeMachine(false);
+      setShowBooks(false);
+    };
+    window.addEventListener("popstate", close);
+    return () => window.removeEventListener("popstate", close);
+  }, [sheetOpen]);
+
   // FX & Audio
   const [confettiActive, setConfettiActive] = useState<boolean>(false);
   const [muted, setMuted] = useState<boolean>(false);
@@ -440,6 +458,8 @@ export default function GameExperience({ onBackToLanding, onReplayPrologue }: Ga
     setSelected(option.label);
     setFeedback(option.feedback);
 
+    navigator.vibrate?.(option.correct ? 30 : [40, 60, 40]);
+
     if (option.correct && current) {
       sounds.playStarChime();
       sounds.playCoinSound();
@@ -513,12 +533,12 @@ export default function GameExperience({ onBackToLanding, onReplayPrologue }: Ga
   }
 
   return (
-    <main className="min-h-dvh px-3 py-3 md:px-6 md:py-5 max-w-7xl mx-auto flex flex-col justify-between">
+    <main className="h-[calc(100dvh-env(safe-area-inset-top))] overflow-hidden md:h-auto md:min-h-dvh md:overflow-visible px-2 pt-2 md:px-6 md:py-5 max-w-7xl mx-auto flex flex-col justify-between">
       {/* Confetti celebration burst */}
       <ConfettiEffect active={confettiActive} onComplete={() => setConfettiActive(false)} />
 
       {/* TOP NAVIGATION LINK TO EXPOSURE LANDING / DAADI */}
-      <div className="flex items-center justify-between mb-2 px-1 gap-2 flex-wrap">
+      <div className="hidden md:flex items-center justify-between mb-2 px-1 gap-2 flex-wrap">
         <div className="flex items-center gap-2">
           {onReplayPrologue && (
             <button
@@ -557,9 +577,9 @@ export default function GameExperience({ onBackToLanding, onReplayPrologue }: Ga
       </div>
 
       {/* TOP HEADER & POSITIONING */}
-      <header className="mb-3 flex flex-wrap items-center justify-between gap-3 bg-amber-950/70 p-3 md:p-4 rounded-3xl border-2 border-amber-900/80 shadow-xl backdrop-blur-md">
+      <header className="mb-2 md:mb-3 flex flex-wrap items-center justify-center md:justify-between gap-3 bg-amber-950/70 p-2 md:p-4 rounded-3xl border-2 border-amber-900/80 shadow-xl backdrop-blur-md">
         {/* Brand & Tagline */}
-        <div className="flex items-center gap-3">
+        <div className="hidden md:flex items-center gap-3">
           <button
             onClick={() => setShowOnboarding(true)}
             title="View Game Intro & Positioning"
@@ -601,7 +621,7 @@ export default function GameExperience({ onBackToLanding, onReplayPrologue }: Ga
               sounds.playPop();
               setShowProgressionMap(true);
             }}
-            className="btn-gs-blue px-3 py-1.5 rounded-xl font-heading font-bold text-xs flex items-center gap-1.5"
+            className="btn-gs-blue px-3 py-1.5 rounded-xl font-heading font-bold text-xs hidden md:flex items-center gap-1.5"
             title="View 5-Stage Learning Roadmap"
           >
             <span>🗺️</span>
@@ -633,15 +653,23 @@ export default function GameExperience({ onBackToLanding, onReplayPrologue }: Ga
       </header>
 
       {/* PERSISTENT COMPANY BOOKS (BALANCE SHEET & WORKING CAPITAL) */}
-      <section className="mb-3 order-last mt-3 md:order-none md:mt-0">
+      <section
+        className={showBooks ? "fixed inset-0 z-50 flex items-end bg-black/70 md:static md:block md:bg-transparent md:mb-3" : "hidden md:block mb-3"}
+        onClick={(e) => e.target === e.currentTarget && setShowBooks(false)}
+      >
+        <div className="w-full max-h-[85dvh] overflow-y-auto md:max-h-none md:overflow-visible">
         <CompanyBooksPanel
           metrics={metrics}
           recentDelta={recentDelta}
         />
+          <button onClick={() => window.history.back()} className="md:hidden w-full bg-amber-950 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] font-bold text-amber-100">
+            Close
+          </button>
+        </div>
       </section>
 
       {/* MAIN CAFÉ INTERACTIVE SCENE */}
-      <section className="relative my-1">
+      <section className="relative flex-1 min-h-0 md:flex-none md:my-1">
         <CafeScene
           completed={completed}
           decorChoices={decorChoices}
@@ -651,7 +679,7 @@ export default function GameExperience({ onBackToLanding, onReplayPrologue }: Ga
       </section>
 
       {/* BOTTOM ACTION DOCK (Gardenscapes Game Loop) */}
-      <footer className="sticky bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-40 md:static mt-3 flex items-center justify-between gap-2 bg-amber-950/95 md:bg-amber-950/70 p-3 rounded-3xl border-2 border-amber-900/80 shadow-xl backdrop-blur-md">
+      <footer className="hidden md:flex mt-3 items-center justify-between gap-2 bg-amber-950/95 md:bg-amber-950/70 p-3 rounded-3xl border-2 border-amber-900/80 shadow-xl backdrop-blur-md">
         {/* Bottom Left: Renovation Journal */}
         <button
           onClick={() => {
@@ -699,6 +727,22 @@ export default function GameExperience({ onBackToLanding, onReplayPrologue }: Ga
           <span className="text-2xl group-hover:scale-125 transition-transform">🧩</span>
         </button>
       </footer>
+
+      {/* PHONE TAB BAR */}
+      <nav className="md:hidden -mx-2 mt-2 grid grid-cols-4 items-end border-t-2 border-amber-900 bg-amber-950 px-1 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] text-[11px] font-bold text-amber-200">
+        <button onClick={() => setShowJournal(true)} className="flex flex-col items-center py-1 active:scale-95">
+          <span className="text-xl">📖</span>Notebook
+        </button>
+        <button onClick={() => setShowBooks(true)} className="flex flex-col items-center py-1 active:scale-95">
+          <span className="text-xl">📑</span>Books
+        </button>
+        <button onClick={() => setShowProgressionMap(true)} className="flex flex-col items-center py-1 active:scale-95">
+          <span className="text-xl">🗺️</span>Roadmap
+        </button>
+        <button onClick={() => openPuzzle()} className="btn-gs-green mb-1 flex flex-col items-center rounded-2xl py-1.5">
+          <span className="text-xl">🧩</span>Play
+        </button>
+      </nav>
 
       {/* MODALS */}
 

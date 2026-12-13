@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import OfflineSupport from "./components/OfflineSupport";
 
 export const metadata: Metadata = {
   title: "Exposure | Your Friendly Neighbourhood Money Café",
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       </head>
       <body className="antialiased selection:bg-amber-300 selection:text-amber-950 font-sans">
         {children}
+        <OfflineSupport />
       </body>
     </html>
   );

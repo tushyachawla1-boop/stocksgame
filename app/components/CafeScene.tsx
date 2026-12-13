@@ -72,7 +72,7 @@ export default function CafeScene({
   }, [nextHotspot.left]);
 
   return (
-    <div className="relative w-full aspect-[16/9] min-h-[440px] md:min-h-[560px] rounded-3xl overflow-hidden border-4 border-amber-950 shadow-2xl select-none bg-stone-900 group">
+    <div className="relative w-full h-full md:h-auto md:aspect-[16/9] md:min-h-[560px] rounded-3xl overflow-hidden border-4 border-amber-950 shadow-2xl select-none bg-stone-900 group">
       
       {/* Swipeable stage: keeps the artwork's own shape so hotspots stay on their objects on narrow screens */}
       <div ref={stageRef} className="absolute inset-0 overflow-x-auto overflow-y-hidden overscroll-x-contain">

@@ -225,3 +225,19 @@ h1, h2, h3, h4, .font-heading {
 ::-webkit-scrollbar-track { background: #3d2314; border-radius: 10px; }
 ::-webkit-scrollbar-thumb { background: #965f3a; border: 2px solid #3d2314; border-radius: 10px; }
 ::-webkit-scrollbar-thumb:hover { background: #b87a4c; }
+/* Phones: app-style behaviour and bottom sheets */
+@media (max-width: 767px) {
+  html, body { overscroll-behavior: none; user-select: none; -webkit-user-select: none; }
+  ::-webkit-scrollbar { display: none; }
+  .fixed.inset-0:has(> .wood-panel) { align-items: flex-end; padding: 0; }
+  .fixed.inset-0 > .wood-panel {
+    max-width: 100%;
+    max-height: 92dvh;
+    border-radius: 24px 24px 0 0;
+    border-width: 3px 0 0;
+    padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+    animation: sheetUp 0.25s ease-out;
+  }
+}
+@keyframes sheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .wood-panel { animation: none !important; } }
