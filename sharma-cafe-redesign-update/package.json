@@ -1,0 +1,29 @@
+{
+  "name": "cash-and-crumbs",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.7.1",
+    "@capacitor/core": "^8.7.1",
+    "@vercel/analytics": "^2.0.1",
+    "htm": "^3.1.1",
+    "next": "^15.2.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.1",
+    "@tailwindcss/postcss": "4.1.13",
+    "@types/node": "^20.17.30",
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4",
+    "tailwindcss": "4.1.13",
+    "typescript": "^5.6.3"
+  }
+}
