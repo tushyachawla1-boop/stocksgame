@@ -8,7 +8,7 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "Exposure",
     start_url: "/",
     display: "standalone",
-    orientation: "portrait",
+    orientation: "landscape",
     background_color: "#1a0f08",
     theme_color: "#1a0f08",
     icons: [

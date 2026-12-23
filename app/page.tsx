@@ -1,54 +1,18 @@
-"use client";
+import type { Metadata } from "next";
+import LandscapeGame from "./redesign/LandscapeGame";
 
-import React, { useState, useEffect } from "react";
-import SharmaOpeningScene from "./components/SharmaOpeningScene";
-import GameExperience from "./components/GameExperience";
+const title = "Save Daadi’s Café | Exposure";
+const description = "Daadi’s café owes ₹75,000. Fix it one money puzzle at a time. Free, no sign-up.";
 
+export const metadata: Metadata = {
+  metadataBase: new URL("https://www.exposure-ly.com"),
+  title,
+  description,
+  openGraph: { title, description, url: "/", type: "website", images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "Daadi in front of her café" }] },
+  twitter: { card: "summary_large_image", title, description, images: ["/og.jpg"] },
+};
+
+// The new café is the home page. The earlier version is still at /play.
 export default function Home() {
-  const [inGame, setInGame] = useState<boolean>(false);
-  const [mounted, setMounted] = useState<boolean>(false);
-
-  useEffect(() => {
-    setMounted(true);
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get("play") === "true") {
-        setInGame(true);
-      } else if (params.get("story") === "true") {
-        setInGame(false);
-      }
-    }
-  }, []);
-
-  function handleStartGame() {
-    setInGame(true);
-  }
-
-  function handleRevisitOpening() {
-    setInGame(false);
-  }
-
-  // Prevent hydration mismatch
-  if (!mounted) {
-    return (
-      <div className="h-dvh w-full bg-[#1a0f08] flex items-center justify-center text-amber-100 font-serif-editorial">
-        <div className="flex flex-col items-center gap-3">
-          <span className="text-4xl animate-bounce">☕</span>
-          <span className="text-lg font-bold tracking-wider">Opening Sharma Café...</span>
-        </div>
-      </div>
-    );
-  }
-
-  if (inGame) {
-    return (
-      <GameExperience
-        onReplayPrologue={handleRevisitOpening}
-        onBackToLanding={handleRevisitOpening}
-      />
-    );
-  }
-
-  // Single-screen, immersive opening scene with Daadi and "Let's Play!"
-  return <SharmaOpeningScene onStartGame={handleStartGame} />;
+  return <LandscapeGame />;
 }

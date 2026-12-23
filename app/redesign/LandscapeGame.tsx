@@ -372,7 +372,7 @@ continueIn: () => this.signIn(this.state.user),
 signOut: () => { this.sound('tap'); try { window.localStorage.removeItem('cc_user_v1'); } catch (e) {} this.setState({ user: null, email: '', code: '' }); },
 goLanding: () => { this.sound('whoosh'); this.setState({ land: true, panel: null, line: 0 }); },
 isDev: process.env.NODE_ENV === 'development', endOpen: !!s.ending && !s.land && !s.scene, endCash: inr(m.cash), endLeft: inr(Math.max(0, LOAN - m.cash)), endCopied: !!s.copied, endLink: s.copied ? 'Link copied!' : 'Send it to a friend',
-endShare: () => { this.sound('tap'); const url = 'https://stocksgame-ten.vercel.app/redesign', done = () => this.setState({ copied: true }); try { if (navigator.share) { navigator.share({ title: 'Save Daadi’s café', text: 'Can you save Daadi’s café? It’s ₹75,000 in debt.', url }).catch(() => {}); } else navigator.clipboard.writeText(url).then(done, () => {}); } catch (e) {} },
+endShare: () => { this.sound('tap'); const url = 'https://www.exposure-ly.com', done = () => this.setState({ copied: true }); try { if (navigator.share) { navigator.share({ title: 'Save Daadi’s café', text: 'Can you save Daadi’s café? It’s ₹75,000 in debt.', url }).catch(() => {}); } else navigator.clipboard.writeText(url).then(done, () => {}); } catch (e) {} },
 endClose: () => { this.sound('pop'); this.setState({ ending: false, copied: false }); },
 showHud: !s.ending && !s.land && !s.cam && !s.cur && !s.pick && !s.pov && !s.scene,
 flyA: !!s.fly && s.fly % 2 === 1, flyB: !!s.fly && s.fly % 2 === 0,
@@ -415,7 +415,7 @@ if (Lc.kind === 'sort') { if (Object.keys(st.sortMap).length < Lc.items.length) 
 nodeOpen: ni != null, nodeLocked: !!s.nodeLocked, nodeOk: ni != null && !s.nodeLocked, nodeX: nN ? Math.min(470, Math.max(8, nN.x - 105)) : 0, nodeY: nN ? (nN.y > 120 ? nN.y - 118 : nN.y + 34) : 0,
 nodeDay: nP ? nP.l : '', nodeTitle: ni != null ? LESSONS[ni].title : '', nodeTag: ni != null ? LESSONS[ni].tag : '', nodeDone: !!(nN && nN.isDone), nodeBtn: nN && nN.isDone ? 'Practise' : 'Start',
 nodeGo: () => openIdx(this.state.node), nodeStyle: () => { const p = P[this.state.node]; this.sound('whoosh'); this.setState({ panel: null, node: null, cam: p.n, pick: { name: p.n, idx: this.state.decor[p.n] || 0 } }); },
-chapters: [['2', 'Your own money', 'Budgets, UPI scams, credit cards'], ['3', 'Read the numbers', 'P&L, balance sheets, cash flow'], ['4', 'Borrow & grow', 'Loans, EMIs, SIPs, compounding'], ['5', 'The markets', 'Shares, risk, valuation \u00b7 with the Exposure community']].map(c => ({ n: c[0], t: c[1], d: c[2] })),
+chapters: [['2', 'Where did it go?', 'The Malhotra mystery · budgets, UPI scams'], ['3', 'Read the numbers', 'P&L, balance sheets, cash flow'], ['4', 'Borrow & grow', 'Loans, EMIs, SIPs, compounding'], ['5', 'The markets', 'Shares, risk, valuation \u00b7 with the Exposure community']].map(c => ({ n: c[0], t: c[1], d: c[2] })),
 jSub: done.length + ' of ' + P.length + ' days \u00b7 ' + (allDone ? 'chapter complete!' : 'next: ' + LESSONS[nextIdx].tag),
 hasLife: correct && lastStep, lifeTag: L ? ((LIFE[s.goal] || [])[s.cur] ? GOAL_ASK.c.find(g => g[2] === s.goal)[0] : L.tag) : '', lifeText: L ? ((LIFE[s.goal] || [])[s.cur] || L.life) : '', covered: !!s.covered, isLast: !!cur && s.cur === P.length - 1,
 streakUp: correct && !!s.streakUp, streakN: this.liveStreak(), hasStreak: ((s.streak || {}).n || 0) > 0, streakToday: (s.streak || {}).last === this.today(),
@@ -652,7 +652,7 @@ ${v.canSignOut ? html`<button onClick=${v.signOut} style="border: 0; background:
 
 ${v.isGuestOnly ? html`
 <span style="font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 25px; color: #38251E; line-height: 1.1">Take over the café</span>
-<span style="font-size: 16px; font-weight: 600; color: #6b4426; line-height: 1.35">Daadi owes ₹75,000. You have ₹40,000 and five days.</span>
+<span style="font-size: 16px; font-weight: 600; color: #6b4426; line-height: 1.35">Daadi owes ₹75,000. There’s ₹40,000 in the bank. Can you turn it around?</span>
 <button class="press playPulse" onClick=${v.guestIn} style="font-family: 'Baloo 2', sans-serif; font-weight: 700; cursor: pointer; width: 100%; border: 0; border-radius: 16px; background: #15803D; color: #FFFFFF; font-size: 22px; min-height: 60px; box-shadow: 0 5px 0 #0F5A2B; margin: 4px 0">Start playing</button>
 <span style="font-size: 13px; font-weight: 600; color: #6b4426; text-align: center">Free, no sign-up. Saved on this device.</span>
 ` : null}
@@ -696,7 +696,7 @@ ${v.endOpen ? html`
 <div class="slideUp" style="position: absolute; left: 0; bottom: 0; width: 270px; height: 244px"><img class="breathe" src="/redesign/daadi_knowing.png" alt="Daadi" style="position: absolute; left: 0; bottom: 0; width: 270px" /></div>
 <div class="modalIn" style="position: absolute; left: 276px; right: 24px; top: 20px; bottom: 20px; background: #FFF8EA; color: #2f1a0e; border-radius: 22px; padding: 18px 24px; display: flex; flex-direction: column; justify-content: center; gap: 9px">
 <span style="font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 32px; line-height: 1.05">Chapter 1 complete</span>
-<span style="font-size: 18px; font-weight: 600; line-height: 1.4">The café is alive again, and you have ${v.endCash}. Daadi still needs ${v.endLeft}. And who is V. Malhotra?</span>
+<span style="font-size: 18px; font-weight: 600; line-height: 1.4">The café has customers again, and ${v.endCash} in the bank. ${v.endLeft} to go. But who is V. Malhotra?</span>
 <div style="background: #FDE68A; border-radius: 14px; padding: 10px 14px"><span style="display: block; font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 20px; line-height: 1.15">Chapter 2 is being written</span><span style="font-size: 16px; font-weight: 600; line-height: 1.35">Tell the creator what should happen next. Follow for the update.</span></div>
 <div style="display: flex; gap: 10px; margin-top: 4px"><button class="press" onClick=${v.endShare} style="flex: 1.3; min-height: 52px; border: 0; border-radius: 14px; background: #15803D; color: #FFFFFF; font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 18px; box-shadow: 0 4px 0 #0F5A2B; cursor: pointer">${v.endLink}</button><button class="press" onClick=${v.endClose} style="flex: 1; min-height: 52px; border: 3px solid #38251E; border-radius: 14px; background: #FFFFFF; color: #38251E; font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 18px; cursor: pointer">See my café</button></div>
 </div></div>
